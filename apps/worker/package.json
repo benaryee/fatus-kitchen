@@ -13,7 +13,7 @@
     "@fatu/domain": "*",
     "bullmq": "^5.63.0",
     "ioredis": "^5.8.0",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.0",
     "pg": "^8.16.0"
   },
   "devDependencies": {
