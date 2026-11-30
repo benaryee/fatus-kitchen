@@ -1,8 +1,10 @@
 # Fatu's Kitchen Final Candidate v1.9.0-rc5
 
+> **Launching? Start with [`GO_LIVE.md`](GO_LIVE.md).** It is the current checklist and supersedes the older runbooks below where they disagree.
+
 > Current operations model: email and dashboard fulfillment. Physical printing is retired. Any printer or print-bridge language in preserved v1.8.0 historical runbooks is superseded by `RELEASE_NOTES_v1.9.0-rc5.md` and `README_BERNARD_NEXT_STEPS.md`.
 
-This consolidated candidate preserves every locked catalog and ordering rule, includes migrations `001-011`, isolates production PostgreSQL/Redis data from preview, keeps optional gateways disabled until configured, and uses idempotent owner/customer email for fulfillment milestones.
+This consolidated candidate preserves every locked catalog and ordering rule, includes migrations `001-012`, isolates production PostgreSQL/Redis data from preview, keeps optional gateways disabled until configured, and uses idempotent owner/customer email for fulfillment milestones.
 
 ## Start here for production
 
