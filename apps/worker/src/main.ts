@@ -1,34 +1,38 @@
-import { createFulfillmentActionToken, type FulfillmentMilestone } from "@fatu/domain";
-import { Queue, Worker, type Job } from "bullmq";
-import { Redis } from "ioredis";
-import nodemailer from "nodemailer";
-import { Pool } from "pg";
-import { renderCustomerStatusEmail } from "./customer-status-email.js";
-import { renderOrderNotification, type OrderNotificationSource } from "./order-notification.js";
+import { createFulfillmentActionToken, type FulfillmentMilestone } from '@fatu/domain';
+import { Queue, Worker, type Job } from 'bullmq';
+import { Redis } from 'ioredis';
+import nodemailer from 'nodemailer';
+import { Pool } from 'pg';
+import { renderCustomerStatusEmail } from './customer-status-email.js';
+import { renderOrderNotification, type OrderNotificationSource } from './order-notification.js';
 
-const databaseUrl = required("DATABASE_URL");
-const redisUrl = required("REDIS_URL");
-const kitchenQueueName = process.env.KITCHEN_QUEUE_NAME || "kitchen-prep";
+const databaseUrl = required('DATABASE_URL');
+const redisUrl = required('REDIS_URL');
+const kitchenQueueName = process.env.KITCHEN_QUEUE_NAME || 'kitchen-prep';
 const concurrency = Number(process.env.QUEUE_CONCURRENCY || 4);
-const publicBaseUrl = (process.env.PUBLIC_BASE_URL || "https://fatukitchens.com").replace(/\/$/, "");
-const fulfillmentActionSecret = required("FULFILLMENT_ACTION_SECRET");
-const db = new Pool({ connectionString: databaseUrl, max: 8, application_name: "fatu-kitchen-worker" });
+const publicBaseUrl = (process.env.PUBLIC_BASE_URL || 'https://fatukitchens.com').replace(/\/$/, '');
+const fulfillmentActionSecret = required('FULFILLMENT_ACTION_SECRET');
+const db = new Pool({ connectionString: databaseUrl, max: 8, application_name: 'fatu-kitchen-worker' });
 const redis = new Redis(redisUrl, { maxRetriesPerRequest: null });
 const kitchenQueue = new Queue(kitchenQueueName, { connection: redis });
-const notificationRecipient = process.env.ORDER_NOTIFICATION_EMAIL?.trim() || "fatuskitchen1@gmail.com";
-const notificationMode = process.env.ORDER_NOTIFICATION_MODE?.trim().toLowerCase() === "smtp" ? "smtp" : "preview";
+const notificationRecipient = process.env.ORDER_NOTIFICATION_EMAIL?.trim() || 'fatuskitchen1@gmail.com';
+const notificationMode =
+  process.env.ORDER_NOTIFICATION_MODE?.trim().toLowerCase() === 'smtp' ? 'smtp' : 'preview';
 const smtpUrl = usable(process.env.SMTP_URL);
 const smtpHost = usable(process.env.SMTP_HOST);
 const smtpUser = usable(process.env.SMTP_USER);
 const smtpPassword = usable(process.env.SMTP_PASSWORD);
-const smtpConfigured = notificationMode === "smtp" && Boolean(smtpUrl || (smtpHost && smtpUser && smtpPassword));
+const smtpConfigured =
+  notificationMode === 'smtp' && Boolean(smtpUrl || (smtpHost && smtpUser && smtpPassword));
 const mailer = smtpConfigured
-  ? nodemailer.createTransport(smtpUrl || {
-      host: smtpHost!,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === "true",
-      auth: { user: smtpUser!, pass: smtpPassword! },
-    })
+  ? nodemailer.createTransport(
+      smtpUrl || {
+        host: smtpHost!,
+        port: Number(process.env.SMTP_PORT || 587),
+        secure: process.env.SMTP_SECURE === 'true',
+        auth: { user: smtpUser!, pass: smtpPassword! },
+      },
+    )
   : null;
 
 function required(key: string) {
@@ -39,7 +43,7 @@ function required(key: string) {
 
 function usable(value: string | undefined) {
   const trimmed = value?.trim();
-  return trimmed && !trimmed.includes("<replace-") && !trimmed.startsWith("CHANGE_ME") ? trimmed : undefined;
+  return trimmed && !trimmed.includes('<replace-') && !trimmed.startsWith('CHANGE_ME') ? trimmed : undefined;
 }
 
 function actionUrl(orderId: string, orderNumber: string, milestone: FulfillmentMilestone) {
@@ -57,20 +61,35 @@ async function pumpOutbox() {
   for (const event of events.rows) {
     try {
       await kitchenQueue.add(
-        "prepare-order",
+        'prepare-order',
         { orderId: event.payload.orderId || event.aggregate_id, outboxId: event.id },
-        { jobId: `order-${event.aggregate_id}`, attempts: 5, backoff: { type: "exponential", delay: 2000 }, removeOnComplete: 500, removeOnFail: 1000 },
+        {
+          jobId: `order-${event.aggregate_id}`,
+          attempts: 5,
+          backoff: { type: 'exponential', delay: 2000 },
+          removeOnComplete: 500,
+          removeOnFail: 1000,
+        },
       );
-      await db.query(`UPDATE transactional_outbox SET published_at=now(),last_error=NULL WHERE id=$1`, [event.id]);
+      await db.query(`UPDATE transactional_outbox SET published_at=now(),last_error=NULL WHERE id=$1`, [
+        event.id,
+      ]);
     } catch (error) {
-      await db.query(`UPDATE transactional_outbox SET last_error=$2,available_at=now()+interval '30 seconds' WHERE id=$1`, [event.id, error instanceof Error ? error.message : String(error)]);
+      await db.query(
+        `UPDATE transactional_outbox SET last_error=$2,available_at=now()+interval '30 seconds' WHERE id=$1`,
+        [event.id, error instanceof Error ? error.message : String(error)],
+      );
     }
   }
 }
 
 async function expireManualPayments() {
-  await db.query(`WITH expired AS(UPDATE manual_payment_intents SET status='EXPIRED',updated_at=now() WHERE status IN('PENDING_MANUAL_VERIFICATION','UNDERPAID_PENDING_RESOLUTION') AND expires_at<=now() RETURNING order_id) UPDATE orders o SET status='CANCELLED',payment_status='FAILED',updated_at=now() FROM expired e WHERE o.id=e.order_id AND o.status IN('AWAITING_PAYMENT','PAYMENT_REVIEW')`);
-  await db.query(`UPDATE order_operational_state s SET payment_verification_state='FAILED',updated_at=now() WHERE payment_verification_state IN('PENDING','UNDERPAID') AND EXISTS(SELECT 1 FROM manual_payment_intents m WHERE m.order_id=s.order_id AND m.status='EXPIRED')`);
+  await db.query(
+    `WITH expired AS(UPDATE manual_payment_intents SET status='EXPIRED',updated_at=now() WHERE status IN('PENDING_MANUAL_VERIFICATION','UNDERPAID_PENDING_RESOLUTION') AND expires_at<=now() RETURNING order_id) UPDATE orders o SET status='CANCELLED',payment_status='FAILED',updated_at=now() FROM expired e WHERE o.id=e.order_id AND o.status IN('AWAITING_PAYMENT','PAYMENT_REVIEW')`,
+  );
+  await db.query(
+    `UPDATE order_operational_state s SET payment_verification_state='FAILED',updated_at=now() WHERE payment_verification_state IN('PENDING','UNDERPAID') AND EXISTS(SELECT 1 FROM manual_payment_intents m WHERE m.order_id=s.order_id AND m.status='EXPIRED')`,
+  );
 }
 
 async function orderNotificationSource(orderId: string): Promise<OrderNotificationSource> {
@@ -85,7 +104,7 @@ async function orderNotificationSource(orderId: string): Promise<OrderNotificati
     [orderId],
   );
   const cents = (value: unknown) => Math.round(Number(value) * 100);
-  const staffBase = (process.env.STAFF_DASHBOARD_URL || publicBaseUrl).replace(/\/$/, "");
+  const staffBase = (process.env.STAFF_DASHBOARD_URL || publicBaseUrl).replace(/\/$/, '');
   return {
     orderId: row.order_id,
     orderNumber: row.order_number,
@@ -98,7 +117,14 @@ async function orderNotificationSource(orderId: string): Promise<OrderNotificati
     amountDueCents: cents(row.required_to_confirm),
     balanceRemainingCents: cents(row.balance_remaining),
     customer: { fullName: `${row.first_name} ${row.last_name}`.trim(), email: row.email, phone: row.phone },
-    address: { line1: row.line1, line2: row.line2 || undefined, city: row.city, state: row.state_code, postalCode: row.postal_code, country: row.country_code },
+    address: {
+      line1: row.line1,
+      line2: row.line2 || undefined,
+      city: row.city,
+      state: row.state_code,
+      postalCode: row.postal_code,
+      country: row.country_code,
+    },
     items: items.rows.map((item) => ({
       name: item.name,
       sku: item.sku,
@@ -120,9 +146,9 @@ async function orderNotificationSource(orderId: string): Promise<OrderNotificati
     specialInstructions: row.special_instructions || undefined,
     staffUrl: `${staffBase}/kitchen?order=${encodeURIComponent(orderId)}`,
     fulfillmentActions: {
-      received: actionUrl(orderId, row.order_number, "RECEIVED"),
-      ready: actionUrl(orderId, row.order_number, "READY"),
-      shipped: actionUrl(orderId, row.order_number, "SHIPPED"),
+      received: actionUrl(orderId, row.order_number, 'RECEIVED'),
+      ready: actionUrl(orderId, row.order_number, 'READY'),
+      shipped: actionUrl(orderId, row.order_number, 'SHIPPED'),
     },
   };
 }
@@ -144,13 +170,31 @@ async function pumpOrderNotifications() {
           text: rendered.text,
           html: rendered.html,
           messageId: rendered.messageId,
-          headers: { "X-Fatu-Order-ID": source.orderId, "X-Fatu-Order-Number": source.orderNumber },
+          headers: { 'X-Fatu-Order-ID': source.orderId, 'X-Fatu-Order-Number': source.orderNumber },
         });
-        await completeEmailEvent(event.id, { delivery: { mode: "SMTP", recipient: notificationRecipient, messageId: rendered.messageId, sentAt: new Date().toISOString() } });
+        await completeEmailEvent(event.id, {
+          delivery: {
+            mode: 'SMTP',
+            recipient: notificationRecipient,
+            messageId: rendered.messageId,
+            sentAt: new Date().toISOString(),
+          },
+        });
       } else {
-        await completeEmailEvent(event.id, { notificationPreview: { mode: "SANDBOX_PREVIEW", recipient: notificationRecipient, ...rendered, renderedAt: new Date().toISOString() } });
+        await completeEmailEvent(event.id, {
+          notificationPreview: {
+            mode: 'SANDBOX_PREVIEW',
+            recipient: notificationRecipient,
+            ...rendered,
+            renderedAt: new Date().toISOString(),
+          },
+        });
       }
-      console.info(mailer ? "order-notification-sent" : "order-notification-preview", { orderNumber: source.orderNumber, recipient: notificationRecipient, messageId: rendered.messageId });
+      console.info(mailer ? 'order-notification-sent' : 'order-notification-preview', {
+        orderNumber: source.orderNumber,
+        recipient: notificationRecipient,
+        messageId: rendered.messageId,
+      });
     } catch (error) {
       await failEmailEvent(event.id, error);
     }
@@ -158,17 +202,24 @@ async function pumpOrderNotifications() {
 }
 
 async function pumpCustomerStatusNotifications() {
-  const events = await db.query<{ id: string; aggregate_id: string; event_type: string; payload: { milestone?: FulfillmentMilestone; trackingNumber?: string } }>(
+  const events = await db.query<{
+    id: string;
+    aggregate_id: string;
+    event_type: string;
+    payload: { milestone?: FulfillmentMilestone; trackingNumber?: string };
+  }>(
     `UPDATE transactional_outbox SET attempts=attempts+1,available_at=now()+interval '5 minutes' WHERE id IN(SELECT id FROM transactional_outbox WHERE event_type LIKE 'CUSTOMER_STATUS_%' AND published_at IS NULL AND available_at<=now() ORDER BY created_at LIMIT 20 FOR UPDATE SKIP LOCKED) RETURNING id,aggregate_id,event_type,payload`,
   );
   for (const event of events.rows) {
     try {
-      const milestone = (event.payload.milestone || event.event_type.replace("CUSTOMER_STATUS_", "")) as FulfillmentMilestone;
+      const milestone = (event.payload.milestone ||
+        event.event_type.replace('CUSTOMER_STATUS_', '')) as FulfillmentMilestone;
       const result = await db.query<any>(
         `SELECT o.order_number,c.first_name,c.last_name,c.email,s.dispatch_payload->>'trackingNumber' tracking_number FROM orders o JOIN customers c ON c.id=o.customer_id JOIN order_cart_snapshots s ON s.order_id=o.id WHERE o.id=$1`,
         [event.aggregate_id],
       );
-      if (!result.rowCount) throw new Error(`Order ${event.aggregate_id} was not found for customer status email.`);
+      if (!result.rowCount)
+        throw new Error(`Order ${event.aggregate_id} was not found for customer status email.`);
       const row = result.rows[0];
       const rendered = renderCustomerStatusEmail({
         orderId: event.aggregate_id,
@@ -189,11 +240,29 @@ async function pumpCustomerStatusNotifications() {
           html: rendered.html,
           messageId: rendered.messageId,
         });
-        await completeEmailEvent(event.id, { delivery: { mode: "SMTP", recipient: row.email, messageId: rendered.messageId, sentAt: new Date().toISOString() } });
+        await completeEmailEvent(event.id, {
+          delivery: {
+            mode: 'SMTP',
+            recipient: row.email,
+            messageId: rendered.messageId,
+            sentAt: new Date().toISOString(),
+          },
+        });
       } else {
-        await completeEmailEvent(event.id, { notificationPreview: { mode: "SANDBOX_PREVIEW", recipient: row.email, ...rendered, renderedAt: new Date().toISOString() } });
+        await completeEmailEvent(event.id, {
+          notificationPreview: {
+            mode: 'SANDBOX_PREVIEW',
+            recipient: row.email,
+            ...rendered,
+            renderedAt: new Date().toISOString(),
+          },
+        });
       }
-      console.info(mailer ? "customer-status-sent" : "customer-status-preview", { orderNumber: row.order_number, milestone, messageId: rendered.messageId });
+      console.info(mailer ? 'customer-status-sent' : 'customer-status-preview', {
+        orderNumber: row.order_number,
+        milestone,
+        messageId: rendered.messageId,
+      });
     } catch (error) {
       await failEmailEvent(event.id, error);
     }
@@ -201,11 +270,17 @@ async function pumpCustomerStatusNotifications() {
 }
 
 async function completeEmailEvent(id: string, payload: Record<string, unknown>) {
-  await db.query(`UPDATE transactional_outbox SET published_at=now(),last_error=NULL,payload=payload||$2::jsonb WHERE id=$1`, [id, JSON.stringify(payload)]);
+  await db.query(
+    `UPDATE transactional_outbox SET published_at=now(),last_error=NULL,payload=payload||$2::jsonb WHERE id=$1`,
+    [id, JSON.stringify(payload)],
+  );
 }
 
 async function failEmailEvent(id: string, error: unknown) {
-  await db.query(`UPDATE transactional_outbox SET last_error=$2,available_at=now()+interval '2 minutes' WHERE id=$1`, [id, error instanceof Error ? error.message : String(error)]);
+  await db.query(
+    `UPDATE transactional_outbox SET last_error=$2,available_at=now()+interval '2 minutes' WHERE id=$1`,
+    [id, error instanceof Error ? error.message : String(error)],
+  );
 }
 
 const kitchenWorker = new Worker(
@@ -216,20 +291,31 @@ const kitchenWorker = new Worker(
       [job.data.orderId, String(job.id)],
     );
     if (!result.rowCount) throw new Error(`Order ${job.data.orderId} has no customer input snapshot.`);
-    await db.query(`UPDATE order_operational_state SET kitchen_queued_at=COALESCE(kitchen_queued_at,now()),updated_at=now() WHERE order_id=$1 AND payment_verification_state='VERIFIED'`, [job.data.orderId]);
-    return { recordId: result.rows[0].id, fulfillmentMode: "EMAIL_AND_DASHBOARD" };
+    await db.query(
+      `UPDATE order_operational_state SET kitchen_queued_at=COALESCE(kitchen_queued_at,now()),updated_at=now() WHERE order_id=$1 AND payment_verification_state='VERIFIED'`,
+      [job.data.orderId],
+    );
+    return { recordId: result.rows[0].id, fulfillmentMode: 'EMAIL_AND_DASHBOARD' };
   },
   { connection: redis, concurrency },
 );
 
-kitchenWorker.on("error", (error: Error) => console.error("kitchen-worker", error));
-redis.on("error", (error: Error) => console.error("redis", error));
-const outboxTimer = setInterval(() => void pumpOutbox().catch((error: unknown) => console.error("outbox", error)), 2000);
+kitchenWorker.on('error', (error: Error) => console.error('kitchen-worker', error));
+redis.on('error', (error: Error) => console.error('redis', error));
+const outboxTimer = setInterval(
+  () => void pumpOutbox().catch((error: unknown) => console.error('outbox', error)),
+  2000,
+);
 const notificationTimer = setInterval(() => {
-  void pumpOrderNotifications().catch((error: unknown) => console.error("order-notifications", error));
-  void pumpCustomerStatusNotifications().catch((error: unknown) => console.error("customer-status-notifications", error));
+  void pumpOrderNotifications().catch((error: unknown) => console.error('order-notifications', error));
+  void pumpCustomerStatusNotifications().catch((error: unknown) =>
+    console.error('customer-status-notifications', error),
+  );
 }, 5000);
-const expiryTimer = setInterval(() => void expireManualPayments().catch((error: unknown) => console.error("manual-expiry", error)), 60_000);
+const expiryTimer = setInterval(
+  () => void expireManualPayments().catch((error: unknown) => console.error('manual-expiry', error)),
+  60_000,
+);
 outboxTimer.unref();
 notificationTimer.unref();
 expiryTimer.unref();
@@ -248,5 +334,5 @@ async function shutdown() {
   await db.end();
   process.exit(0);
 }
-process.on("SIGTERM", () => void shutdown());
-process.on("SIGINT", () => void shutdown());
+process.on('SIGTERM', () => void shutdown());
+process.on('SIGINT', () => void shutdown());

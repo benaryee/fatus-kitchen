@@ -23,7 +23,10 @@ function optionalText(value?: string): string | null {
   return normalized ? normalized : null;
 }
 
-export function buildOrderCustomerInputsRecord(orderId: string, inputs: CustomerInputs): OrderCustomerInputsRecord {
+export function buildOrderCustomerInputsRecord(
+  orderId: string,
+  inputs: CustomerInputs,
+): OrderCustomerInputsRecord {
   const specialInstructions = optionalText(inputs.specialInstructions);
   return {
     orderId,
@@ -35,7 +38,9 @@ export function buildOrderCustomerInputsRecord(orderId: string, inputs: Customer
   };
 }
 
-export function buildKitchenQueueCustomerPreferences(inputs: CustomerInputs): KitchenQueueCustomerPreferences {
+export function buildKitchenQueueCustomerPreferences(
+  inputs: CustomerInputs,
+): KitchenQueueCustomerPreferences {
   const record = buildOrderCustomerInputsRecord('QUEUE_PAYLOAD', inputs);
   return {
     allergyInput: record.allergyInput,

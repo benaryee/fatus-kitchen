@@ -1,8 +1,8 @@
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from "class-validator";
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class FulfillmentMilestoneDto {
-  @IsIn(["RECEIVED", "READY", "SHIPPED"])
-  milestone!: "RECEIVED" | "READY" | "SHIPPED";
+  @IsIn(['RECEIVED', 'READY', 'SHIPPED'])
+  milestone!: 'RECEIVED' | 'READY' | 'SHIPPED';
 
   @IsOptional()
   @IsString()

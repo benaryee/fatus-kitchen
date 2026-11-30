@@ -1,2 +1,4 @@
-import{IsBoolean}from'class-validator';
-export class PotatoGreensAvailabilityDto{@IsBoolean()available!:boolean;}
+import { IsBoolean } from 'class-validator';
+export class PotatoGreensAvailabilityDto {
+  @IsBoolean() available!: boolean;
+}
