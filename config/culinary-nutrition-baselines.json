@@ -1,0 +1,145 @@
+{
+  "version": "1.3.0",
+  "status": "LIVE_PUBLIC_REFERENCE_GUIDANCE",
+  "adminEditable": true,
+  "blocksPublication": false,
+  "displayPolicy": {
+    "heading": "Approximate Nutrition & Traditional Flavor Guide",
+    "requiredDisclaimer": "Approximate public-reference estimate for general guidance only. Not laboratory-tested and not a Nutrition Facts label. Actual values vary by recipe, protein selection, oil, seasoning, portion size and preparation. Rice, fufu, dumboy and other separate sides are not included unless specifically stated.",
+    "allergenReminder": "Review the prominent allergen notice and complete the required Allergy Information field before checkout.",
+    "servingBasis": "Approximately 1 cup of prepared dish; weight varies by dish. Fried Rice estimate is also based on approximately 1 prepared cup.",
+    "displayAsRanges": true,
+    "doNotUseForMedicalDietPlanning": true
+  },
+  "estimationMethod": {
+    "summary": "Ranges synthesized from publicly available Liberian and West African recipe structures and general ingredient composition data in USDA FoodData Central. These are not calculated from Fatu's Kitchen's proprietary recipes or measured finished-product weights.",
+    "largestVarianceDrivers": ["selected protein or seafood", "palm oil or cooking oil quantity", "stock or bouillon sodium", "serving density", "optional peanut, egusi, egg or seafood ingredients", "separate rice or fufu portion"]
+  },
+  "dishes": [
+    {
+      "slug": "palm-butter",
+      "proteinPairings": ["beef", "goat", "chicken", "smoked or dried fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["palm fruit cream", "red palm oil", "onion", "garlic", "hot pepper", "bouillon or stock", "okra or bitterball in some preparations"],
+      "flavorDescription": "Rich, earthy and deeply savory palm-fruit stew with smoky protein notes and adjustable pepper heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":400,"max":550},"proteinG":{"min":25,"max":40},"carbohydrateG":{"min":10,"max":20},"fatG":{"min":28,"max":40},"fiberG":{"min":2,"max":5},"sodiumMg":{"min":500,"max":1000}}
+    },
+    {
+      "slug": "chicken-gravy",
+      "proteinPairings": ["chicken", "beef", "fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["tomato", "red bell pepper", "onion", "garlic", "ginger", "hot pepper", "herbs", "stock or bouillon", "oil"],
+      "flavorDescription": "A glossy tomato-and-pepper gravy with aromatic garlic and ginger, savory stock and adjustable heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":300,"max":450},"proteinG":{"min":25,"max":40},"carbohydrateG":{"min":12,"max":25},"fatG":{"min":15,"max":28},"fiberG":{"min":2,"max":5},"sodiumMg":{"min":500,"max":1000}}
+    },
+    {
+      "slug": "cabbage-stew",
+      "proteinPairings": ["beef", "chicken", "goat", "smoked fish", "shrimp"],
+      "traditionalIngredientFlavorProfile": ["cabbage", "tomato or tomato paste", "onion", "garlic", "ginger", "hot pepper", "red palm or vegetable oil", "stock or bouillon"],
+      "flavorDescription": "Tender cabbage in a tomato-forward savory stew with gentle sweetness, aromatic seasoning and optional pepper heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":250,"max":400},"proteinG":{"min":20,"max":35},"carbohydrateG":{"min":12,"max":25},"fatG":{"min":12,"max":25},"fiberG":{"min":3,"max":6},"sodiumMg":{"min":400,"max":900}}
+    },
+    {
+      "slug": "kidney-beans",
+      "proteinPairings": ["beef", "chicken", "smoked turkey or smoked meat", "smoked or dried fish"],
+      "traditionalIngredientFlavorProfile": ["kidney beans", "tomato paste", "onion", "garlic", "hot pepper", "oil", "stock or bouillon"],
+      "flavorDescription": "Hearty, creamy beans in a thick red pepper-and-onion gravy with savory smoked-protein depth.",
+      "nutritionEstimate": {"caloriesKcal":{"min":300,"max":450},"proteinG":{"min":15,"max":30},"carbohydrateG":{"min":35,"max":55},"fatG":{"min":8,"max":20},"fiberG":{"min":8,"max":14},"sodiumMg":{"min":400,"max":900}}
+    },
+    {
+      "slug": "potato-greens",
+      "proteinPairings": ["beef", "goat", "chicken", "smoked or dried fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["sweet potato leaves", "red palm oil", "onion", "hot pepper", "stock or bouillon"],
+      "flavorDescription": "Slow-cooked leafy greens with earthy red palm oil, smoky protein and a bold savory-pepper finish.",
+      "nutritionEstimate": {"caloriesKcal":{"min":320,"max":500},"proteinG":{"min":20,"max":35},"carbohydrateG":{"min":10,"max":25},"fatG":{"min":22,"max":36},"fiberG":{"min":4,"max":8},"sodiumMg":{"min":500,"max":1000}}
+    },
+    {
+      "slug": "beans-torboghee",
+      "proteinPairings": ["dried or smoked meat", "beef", "chicken", "smoked or dried fish", "shrimp or crayfish"],
+      "traditionalIngredientFlavorProfile": ["red cowpeas or beans", "fermented or red palm oil", "country soda or potash", "onion", "hot pepper", "stock or bouillon"],
+      "flavorDescription": "A thick, intensely savory bean stew with fermented-palm character, pepper heat and the distinctive torboghee finish.",
+      "nutritionEstimate": {"caloriesKcal":{"min":350,"max":550},"proteinG":{"min":18,"max":32},"carbohydrateG":{"min":35,"max":55},"fatG":{"min":18,"max":35},"fiberG":{"min":8,"max":14},"sodiumMg":{"min":450,"max":1000}}
+    },
+    {
+      "slug": "okra-sauce",
+      "proteinPairings": ["beef", "goat", "chicken", "smoked or dried fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["okra", "onion", "hot pepper", "red palm or vegetable oil", "stock or bouillon"],
+      "flavorDescription": "Silky, naturally thickened okra sauce with savory stock, palm-oil richness and smoky meat or seafood notes.",
+      "nutritionEstimate": {"caloriesKcal":{"min":250,"max":420},"proteinG":{"min":18,"max":32},"carbohydrateG":{"min":12,"max":25},"fatG":{"min":15,"max":28},"fiberG":{"min":4,"max":8},"sodiumMg":{"min":450,"max":900}}
+    },
+    {
+      "slug": "goat-pepper-soup",
+      "proteinPairings": ["goat", "chicken", "fish or seafood adaptation"],
+      "traditionalIngredientFlavorProfile": ["goat or selected protein", "hot pepper", "onion", "garlic", "ginger", "aromatic spices", "broth or stock"],
+      "flavorDescription": "A light but deeply aromatic broth with tender protein, warming spices and pronounced Liberian pepper heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":180,"max":320},"proteinG":{"min":25,"max":40},"carbohydrateG":{"min":5,"max":15},"fatG":{"min":6,"max":18},"fiberG":{"min":1,"max":3},"sodiumMg":{"min":500,"max":1100}}
+    },
+    {
+      "slug": "collard-greens",
+      "proteinPairings": ["beef", "chicken", "goat", "smoked fish", "shrimp"],
+      "traditionalIngredientFlavorProfile": ["collard greens", "red palm or vegetable oil", "onion", "hot pepper", "stock or bouillon"],
+      "flavorDescription": "Slow-braised greens with earthy, smoky and savory notes, balanced by onion and adjustable pepper heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":250,"max":420},"proteinG":{"min":18,"max":32},"carbohydrateG":{"min":10,"max":25},"fatG":{"min":15,"max":28},"fiberG":{"min":5,"max":9},"sodiumMg":{"min":450,"max":900}}
+    },
+    {
+      "slug": "palava-sauce",
+      "proteinPairings": ["beef", "goat", "chicken", "smoked fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["jute or other leafy greens", "red palm oil", "onion", "tomato", "hot pepper", "okra in some preparations", "ground peanut in some public variations"],
+      "flavorDescription": "Glossy leafy-green sauce with palm-oil richness, savory meat or fish, mild vegetal bitterness and pepper warmth.",
+      "nutritionEstimate": {"caloriesKcal":{"min":350,"max":550},"proteinG":{"min":20,"max":35},"carbohydrateG":{"min":15,"max":30},"fatG":{"min":22,"max":38},"fiberG":{"min":5,"max":10},"sodiumMg":{"min":500,"max":1000}}
+    },
+    {
+      "slug": "kittley-torborgee",
+      "proteinPairings": ["beef", "chicken", "smoked meat", "smoked or dried fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["kittley or bitterball eggplant", "fermented or red palm oil", "country soda or potash", "onion", "hot pepper", "stock or bouillon"],
+      "flavorDescription": "Bold bitterball stew with pungent fermented-palm depth, smoky protein and assertive pepper heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":300,"max":500},"proteinG":{"min":20,"max":35},"carbohydrateG":{"min":12,"max":25},"fatG":{"min":20,"max":35},"fiberG":{"min":4,"max":8},"sodiumMg":{"min":450,"max":1000}}
+    },
+    {
+      "slug": "fried-rice",
+      "proteinPairings": ["chicken", "beef", "shrimp", "egg in some preparations"],
+      "traditionalIngredientFlavorProfile": ["cooked rice", "mixed vegetables", "onion", "garlic", "oil", "soy sauce or seasoning", "hot pepper", "green onion"],
+      "flavorDescription": "Savory wok-fried rice with colorful vegetables, aromatic seasoning, optional egg and adjustable pepper heat.",
+      "nutritionEstimate": {"caloriesKcal":{"min":350,"max":500},"proteinG":{"min":12,"max":25},"carbohydrateG":{"min":45,"max":70},"fatG":{"min":12,"max":25},"fiberG":{"min":2,"max":6},"sodiumMg":{"min":500,"max":1100}}
+    },
+    {
+      "slug": "pepper-crab",
+      "proteinPairings": ["crab", "shrimp as an optional seafood companion"],
+      "traditionalIngredientFlavorProfile": ["crab", "hot pepper", "garlic", "paprika or cayenne", "aromatic spices", "lemon or vinegar", "oil"],
+      "flavorDescription": "Sweet crab coated in a bright, garlicky and spicy Liberian-style seasoning with citrusy acidity.",
+      "nutritionEstimate": {"caloriesKcal":{"min":220,"max":380},"proteinG":{"min":25,"max":40},"carbohydrateG":{"min":5,"max":18},"fatG":{"min":8,"max":22},"fiberG":{"min":1,"max":3},"sodiumMg":{"min":600,"max":1200}}
+    },
+    {
+      "slug": "egusi-soup",
+      "proteinPairings": ["beef", "goat", "chicken", "smoked fish", "shrimp or crayfish"],
+      "traditionalIngredientFlavorProfile": ["ground egusi melon seed", "leafy greens", "red palm oil", "onion", "hot pepper", "stock or bouillon"],
+      "flavorDescription": "Thick, nutty-seed soup with leafy greens, palm-oil richness, savory protein and pepper warmth.",
+      "nutritionEstimate": {"caloriesKcal":{"min":400,"max":600},"proteinG":{"min":20,"max":35},"carbohydrateG":{"min":12,"max":30},"fatG":{"min":30,"max":45},"fiberG":{"min":4,"max":8},"sodiumMg":{"min":500,"max":1000}}
+    },
+    {
+      "slug": "cassava-leaf",
+      "proteinPairings": ["beef", "goat", "chicken", "smoked or dried fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["finely pounded cassava leaves", "red palm oil", "onion", "hot pepper", "stock or bouillon", "peanut butter in some public variations"],
+      "flavorDescription": "Deep-green, slow-cooked leaf stew with earthy palm oil, smoky protein and concentrated savory flavor.",
+      "nutritionEstimate": {"caloriesKcal":{"min":350,"max":550},"proteinG":{"min":20,"max":35},"carbohydrateG":{"min":15,"max":30},"fatG":{"min":25,"max":40},"fiberG":{"min":4,"max":8},"sodiumMg":{"min":500,"max":1000}}
+    },
+    {
+      "slug": "hen-stew",
+      "proteinPairings": ["hen or chicken", "fish", "shrimp", "crab"],
+      "traditionalIngredientFlavorProfile": ["hen or selected protein", "tomato", "onion", "bell pepper", "hot pepper", "garlic", "oil", "stock or bouillon"],
+      "flavorDescription": "Slow-simmered, tomato-and-pepper stew with tender poultry, aromatic garlic and a rich savory finish.",
+      "nutritionEstimate": {"caloriesKcal":{"min":300,"max":450},"proteinG":{"min":25,"max":40},"carbohydrateG":{"min":10,"max":25},"fatG":{"min":15,"max":28},"fiberG":{"min":2,"max":5},"sodiumMg":{"min":500,"max":1000}}
+    }
+  ],
+  "publicSources": [
+    {"name":"USDA FoodData Central","url":"https://fdc.nal.usda.gov/","use":"General ingredient composition reference"},
+    {"name":"Liberian Tribune recipe collection","url":"https://www.liberiantribune.com/recipes","use":"Liberian recipe structure, serving context and selected published estimates"},
+    {"name":"Liberian Tribune Palm Butter Soup","url":"https://liberiantribune.com/recipe/palm-butter-soup","use":"Palm butter ingredients, protein pairings and published serving estimate"},
+    {"name":"Liberian Tribune Check Rice","url":"https://liberiantribune.com/recipe/check-rice","use":"Fried rice ingredients, proteins and published serving estimate"},
+    {"name":"Okra Pantry Kittley Torborgee","url":"https://www.okrapantry.com/2022/01/05/liberian-kittley-torborgee/","use":"Torborgee protein and palm-oil baseline"},
+    {"name":"Okra Pantry Beans Torborgee","url":"https://www.okrapantry.com/2021/04/21/liberian-beans-torborgee/","use":"Beans torborgee baseline"},
+    {"name":"Okra Pantry Cassava Leaf","url":"https://www.okrapantry.com/2021/02/27/liberian-cassava-leaf-dish/","use":"Cassava leaf proteins and optional ingredients"},
+    {"name":"Okra Pantry Palava Sauce","url":"https://www.okrapantry.com/2024/10/08/savoring-lib-the-flavors-of-palava-sauce-soup/","use":"Palava leaf, meat/fish and palm-oil baseline"},
+    {"name":"Okra Pantry Spicy Seasoned Crab","url":"https://www.okrapantry.com/2024/04/23/liberian-style-spicy-seasoned-crab/","use":"Pepper crab seasoning profile"},
+    {"name":"African Food Network Torborgee","url":"https://afrifoodnetwork.com/dishes-waiting/torborgee/","use":"Torborgee varieties and traditional flavor profile"},
+    {"name":"Concern Worldwide Liberian food portions annex","url":"https://admin.concern.net/sites/default/files/documents/2020-12/CoD%20LWC%20Concern%20CShepperdley%20FINAL.pdf","use":"Public Liberian portion-development context"}
+  ]
+}

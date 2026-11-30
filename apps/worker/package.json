@@ -1,0 +1,26 @@
+{
+  "name": "@fatu/worker",
+  "version": "1.9.0-rc5",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fatu/domain": "*",
+    "bullmq": "^5.63.0",
+    "ioredis": "^5.8.0",
+    "nodemailer": "^7.0.13",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/nodemailer": "^7.0.12",
+    "@types/pg": "^8.15.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.7.0"
+  }
+}

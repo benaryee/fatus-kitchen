@@ -1,0 +1,56 @@
+services:
+  api-production:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    restart: unless-stopped
+    env_file: .env.production
+    expose: ["4000"]
+  worker-production:
+    build: {context: ., dockerfile: apps/worker/Dockerfile}
+    restart: unless-stopped
+    env_file: .env.production
+  storefront-production:
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: https://fatukitchens.com
+        NEXT_PUBLIC_APP_ENVIRONMENT: production
+        NEXT_PUBLIC_CANONICAL_URL: https://fatukitchens.com
+        NEXT_PUBLIC_POTATO_GREENS_AVAILABLE: ${PRODUCTION_POTATO_GREENS_AVAILABLE:-false}
+    restart: unless-stopped
+    expose: ["3000"]
+  api-preview:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    restart: unless-stopped
+    env_file: .env.preview
+    expose: ["4000"]
+  worker-preview:
+    build: {context: ., dockerfile: apps/worker/Dockerfile}
+    restart: unless-stopped
+    env_file: .env.preview
+  storefront-preview:
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: https://preview.fatukitchens.com
+        NEXT_PUBLIC_APP_ENVIRONMENT: preview
+        NEXT_PUBLIC_CANONICAL_URL: https://fatukitchens.com
+        NEXT_PUBLIC_POTATO_GREENS_AVAILABLE: ${PREVIEW_POTATO_GREENS_AVAILABLE:-true}
+    restart: unless-stopped
+    expose: ["3000"]
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      PREVIEW_BASIC_AUTH_HASH: ${PREVIEW_BASIC_AUTH_HASH}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api-production, worker-production, storefront-production, api-preview, worker-preview, storefront-preview]
+volumes:
+  caddy_data:
+  caddy_config:

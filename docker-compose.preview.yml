@@ -1,0 +1,113 @@
+services:
+  postgres-preview:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env.preview
+    volumes:
+      - preview_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis-preview:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - preview_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  migrate-preview:
+    image: postgres:16-alpine
+    env_file: .env.preview
+    depends_on:
+      postgres-preview:
+        condition: service_healthy
+    volumes:
+      - ./sql:/migrations:ro
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        for file in /migrations/001_core_schema.sql /migrations/002_menu_catalog_and_manual_payments.sql /migrations/003_catalog_ops_rules_v1_1.sql /migrations/004_go_live_catalog_activation_v1_2.sql /migrations/005_culinary_nutrition_and_customer_preferences_v1_3.sql /migrations/006_checkout_manual_payment_intents_v1_4.sql /migrations/007_verified_payments_kitchen_and_order_access_v1_5.sql /migrations/008_launch_preview_and_print_compatibility_v1_6.sql /migrations/009_reorder_and_owner_feedback_v1_7.sql /migrations/010_backend_api_completion_v1_9.sql /migrations/011_payments_refunds_print_idempotency_v1_9.sql; do
+          echo "Applying $${file}"
+          psql "$${DATABASE_URL}" -v ON_ERROR_STOP=1 -f "$${file}"
+        done
+
+  api-preview:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file: .env.preview
+    depends_on:
+      migrate-preview:
+        condition: service_completed_successfully
+      redis-preview:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4100:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  worker-preview:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    env_file: .env.preview
+    depends_on:
+      api-preview:
+        condition: service_healthy
+
+  storefront-preview:
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ""
+        NEXT_PUBLIC_APP_ENVIRONMENT: preview
+        NEXT_PUBLIC_CANONICAL_URL: https://fatukitchens.com
+        NEXT_PUBLIC_POTATO_GREENS_AVAILABLE: "true"
+        NEXT_PUBLIC_CARD_GATEWAYS_ENABLED: "false"
+        NEXT_PUBLIC_PREVIEW_DEMO_PAYMENT_ENABLED: "false"
+    restart: unless-stopped
+    depends_on:
+      api-preview:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3100:3000"
+
+  caddy-preview:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env.preview}
+      PREVIEW_BASIC_AUTH_HASH: ${PREVIEW_BASIC_AUTH_HASH:?Export PREVIEW_BASIC_AUTH_HASH before startup}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./deploy/caddy/Caddyfile.preview:/etc/caddy/Caddyfile:ro
+      - preview_caddy_data:/data
+      - preview_caddy_config:/config
+    depends_on:
+      - storefront-preview
+      - api-preview
+
+volumes:
+  preview_postgres:
+  preview_redis:
+  preview_caddy_data:
+  preview_caddy_config:

@@ -1,0 +1,27 @@
+{
+  "version": "1.2.0",
+  "manualReconciliationRequired": true,
+  "reserveInventoryWhilePending": false,
+  "reserveKitchenCapacityWhilePending": false,
+  "verificationResponseTargetMinutes": 120,
+  "requiredCustomerMemoTemplate": "FK-{ORDER_NUMBER}",
+  "proofUploadIsAuthoritative": false,
+  "expirationPolicy": {
+    "unclaimedPendingExpirationMinutes": 240,
+    "warningAfterMinutes": 120,
+    "paymentClaimSubmittedReviewWindowMinutes": 1440,
+    "latePaymentAction": "CREATE_LATE_PAYMENT_RECONCILIATION_CASE",
+    "expiredOrderAction": "MARK_EXPIRED_PRESERVE_CART_AND_AUDIT_DO_NOT_QUEUE",
+    "explanation": "An order with no submitted payment reference expires after four hours. A timely payment claim pauses customer-facing expiration for up to 24 hours while staff checks the business account. No pending state reserves inventory or kitchen capacity."
+  },
+  "amountMismatchPolicy": {
+    "underpayment": {"status":"UNDERPAID_PENDING_RESOLUTION","reserveInventory":false,"reserveCapacity":false,"resolutionWindowMinutes":1440,"actions":["NOTIFY_CUSTOMER_OF_BALANCE","REQUIRE_STAFF_REVERIFICATION","DO_NOT_QUEUE_KITCHEN"],"explanation":"An underpaid order remains unconfirmed. The customer must pay the verified balance or staff must authorize a refund/exception; kitchen work cannot begin."},
+    "overpayment": {"status":"PAYMENT_CONFIRMED_OVERPAYMENT_REVIEW","mayConfirmOrderWhenRequiredAmountVerified":true,"actions":["CREATE_OVERPAYMENT_CASE","STAFF_SELECT_REFUND_OR_DOCUMENTED_CREDIT","RECORD_DISPOSITION_AND_TRANSACTION_REFERENCE"],"defaultDisposition":"REFUND_TO_ORIGINAL_MANUAL_PAYMENT_RAIL_WHEN_OPERATIONALLY_AVAILABLE","explanation":"Once the required amount is verified, the order may be confirmed, but the excess remains in a tracked staff case until refunded or converted to an owner-authorized documented credit."},
+    "exactPayment": {"status":"CONFIRMED","actions":["SHOW_GREEN_PAYMENT_CONFIRMED_BADGE","RESERVE_CAPACITY","PUBLISH_TO_KITCHEN_QUEUE","GENERATE_PRINT_JOBS","SEND_CONFIRMATION"]}
+  },
+  "methods": [
+    {"code":"ZELLE","displayName":"Zelle","status":"ACTIVE","verifiedIdentifiers":{"phoneE164":"+13466257988","phoneDisplay":"+1 (346) 625-7988","email":"fatuskitchen1@gmail.com"},"qrAsset":{"status":"PENDING_OWNER_UPLOAD_NON_BLOCKING","assetKey":null},"ownerOverrideStatus":"OWNER_CONFIRMED_ACTIVE","customerInstructions":["Send the exact amount shown at checkout to the verified Fatu's Kitchen Zelle phone or email.","Include the unique FK order number in the memo.","Submit the provider transaction reference before the four-hour pending-order window expires.","Your order remains pending and kitchen capacity is not reserved until staff verifies cleared funds.","A screenshot may support review but does not confirm payment."]},
+    {"code":"CASH_APP","displayName":"Cash App","status":"ACTIVE","verifiedIdentifiers":{"cashtag":"$fatuskitchen"},"paymentUrl":{"status":"PENDING_OWNER_VERIFICATION_NON_BLOCKING","url":null},"qrAsset":{"status":"PENDING_OWNER_UPLOAD_NON_BLOCKING","assetKey":null},"ownerOverrideStatus":"OWNER_CONFIRMED_ACTIVE","customerInstructions":["Send the exact amount shown at checkout to $fatuskitchen.","Include the unique FK order number in the note.","Submit the provider transaction reference before the four-hour pending-order window expires.","Your order remains pending and kitchen capacity is not reserved until staff verifies cleared funds.","A screenshot may support review but does not confirm payment."]}
+  ],
+  "staffVerification": {"requiredFields":["verified_by_user_id","verified_at","provider_transaction_id","received_amount_cents","account_transaction_timestamp"],"duplicateTransactionIdMustFail":true,"screenshotsNeverSufficient":true}
+}

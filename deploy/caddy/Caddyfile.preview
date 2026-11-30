@@ -1,0 +1,30 @@
+{
+  email {$ACME_EMAIL}
+}
+
+(preview_routes) {
+  encode zstd gzip
+  basic_auth {
+    chef {$PREVIEW_BASIC_AUTH_HASH}
+  }
+  header {
+    X-Robots-Tag "noindex, nofollow, noarchive"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "no-referrer"
+  }
+  @api path /api/* /health
+  handle @api {
+    reverse_proxy api-preview:4000
+  }
+  handle {
+    reverse_proxy storefront-preview:3000
+  }
+}
+
+preview.fatukitchens.com {
+  import preview_routes
+}
+
+:8080 {
+  import preview_routes
+}

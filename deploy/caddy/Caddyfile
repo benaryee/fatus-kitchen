@@ -1,0 +1,42 @@
+{
+  email {$ACME_EMAIL}
+}
+
+www.fatukitchens.com {
+  redir https://fatukitchens.com{uri} permanent
+}
+
+fatukitchens.com {
+  encode zstd gzip
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+  @api path /api/* /health
+  handle @api {
+    reverse_proxy api-production:4000
+  }
+  handle {
+    reverse_proxy storefront-production:3000
+  }
+}
+
+preview.fatukitchens.com {
+  encode zstd gzip
+  basic_auth {
+    chef {$PREVIEW_BASIC_AUTH_HASH}
+  }
+  header {
+    X-Robots-Tag "noindex, nofollow, noarchive"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "no-referrer"
+  }
+  @api path /api/* /health
+  handle @api {
+    reverse_proxy api-preview:4000
+  }
+  handle {
+    reverse_proxy storefront-preview:3000
+  }
+}

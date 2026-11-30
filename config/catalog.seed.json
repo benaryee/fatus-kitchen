@@ -1,0 +1,136 @@
+{
+  "version": "1.3.0",
+  "currency": "USD",
+  "publicationMode": "GO_LIVE_READY",
+  "publicationPolicy": {
+    "allProductsActive": true,
+    "allVariantsActive": true,
+    "baselineIngredientAllergenDisclosuresAreLiveDefaults": true,
+    "adminEditable": true,
+    "publicationApprovalGatesRemoved": true
+  },
+  "globalMinimum": {
+    "amountCents": 16000,
+    "includedComponents": ["merchandise_after_discounts", "shipping", "tax", "tip", "gift_card_purchase"],
+    "excludedComponents": ["gift_card_redemption"],
+    "discountPolicy": "BLOCK_IF_QUALIFYING_TOTAL_BELOW_MINIMUM"
+  },
+  "pricingMatrix": [
+    {"tier": "MIXED_MEAT", "traySize": "FULL", "priceCents": 23000},
+    {"tier": "MIXED_MEAT", "traySize": "HALF", "priceCents": 12000},
+    {"tier": "SEAFOOD", "traySize": "FULL", "priceCents": 28000},
+    {"tier": "SEAFOOD", "traySize": "HALF", "priceCents": 15000}
+  ],
+  "traySpecifications": [
+    {
+      "code": "FULL_TRAY_120_FL_OZ",
+      "traySize": "FULL",
+      "bottomLengthInches": 10.5,
+      "bottomWidthInches": 8.13,
+      "bottomLengthCentimeters": 26.6,
+      "bottomWidthCentimeters": 20.6,
+      "depthInches": 2.56,
+      "depthCentimeters": 6.5,
+      "capacityFluidOunces": 120,
+      "mappingStatus": "LOCKED_OWNER_OVERRIDE",
+      "servings": "PENDING_KITCHEN_MEASUREMENT_NON_BLOCKING",
+      "netWeight": "PENDING_KITCHEN_MEASUREMENT_NON_BLOCKING"
+    },
+    {
+      "code": "HALF_TRAY_PROPORTIONAL_60_FL_OZ",
+      "traySize": "HALF",
+      "bottomLengthInches": 5.25,
+      "bottomWidthInches": 8.13,
+      "bottomLengthCentimeters": 13.3,
+      "bottomWidthCentimeters": 20.6,
+      "depthInches": 2.56,
+      "depthCentimeters": 6.5,
+      "capacityFluidOunces": 60,
+      "derivation": "Proportional half of the verified Full Tray capacity and bottom length; physical half-pan dimensions may be updated in admin without blocking publication.",
+      "mappingStatus": "LOCKED_OWNER_OVERRIDE",
+      "servings": "PENDING_KITCHEN_MEASUREMENT_NON_BLOCKING",
+      "netWeight": "PENDING_KITCHEN_MEASUREMENT_NON_BLOCKING"
+    }
+  ],
+  "proteinOptions": [
+    {"code":"CHICKEN","label":"Chicken","allowedTiers":["MIXED_MEAT"],"majorAllergens":[]},
+    {"code":"GOAT","label":"Goat","allowedTiers":["MIXED_MEAT"],"majorAllergens":[]},
+    {"code":"BEEF","label":"Beef","allowedTiers":["MIXED_MEAT"],"majorAllergens":[]},
+    {"code":"MIXED_MEATS","label":"Mixed Meats","allowedTiers":["MIXED_MEAT"],"majorAllergens":[],"composition":"PENDING_CHEF_CONFIRMATION"},
+    {"code":"FISH","label":"Fish","allowedTiers":["SEAFOOD"],"majorAllergens":["FISH"]},
+    {"code":"SMOKED_FISH","label":"Smoked Fish","allowedTiers":["SEAFOOD"],"majorAllergens":["FISH"]},
+    {"code":"SHRIMP","label":"Shrimp","allowedTiers":["SEAFOOD"],"majorAllergens":["CRUSTACEAN_SHELLFISH"]},
+    {"code":"CRAB","label":"Crab","allowedTiers":["SEAFOOD"],"majorAllergens":["CRUSTACEAN_SHELLFISH"]}
+  ],
+  "halfTrayRule": {
+    "minimumHalfTrayUnits": 2,
+    "distinctDishesRequired": false,
+    "fullTrayPlusOneHalfSatisfiesRule": false,
+    "interpretation": "If any half tray is present, total half-tray quantity must be at least two. Quantity two of the same dish is permitted."
+  },
+  "shipping": {
+    "code": "UPS_FROZEN_TUESDAY_FLAT",
+    "carrier": "UPS",
+    "serviceDescription": "Frozen shipping",
+    "shipWeekday": "TUESDAY",
+    "flatRateCents": 5000,
+    "pricingMode": "FLAT_PER_ORDER",
+    "countsTowardGlobalMinimum": true,
+    "timezone": "America/Chicago",
+    "standardPreparationHours": 48,
+    "cutoffTimeLocal": "12:00",
+    "computedCutoffWeekday": "SUNDAY",
+    "cutoffDerivation": "Tuesday noon minus the locked 48-hour preparation lead time.",
+    "holidayControls": {"adminToggleEnabled":true,"enabledByDefault":false,"blackoutDates":[],"cutoffOverrides":[],"shipDateOverrides":[],"holidayRequestIsNonBinding":true},
+    "multiBox": {"mode":"BASELINE_FLAT_RATE_WITH_REVIEW_FLAGS","baseRateCents":5000,"automaticSurchargeEnabled":false,"boxCountThreshold":null,"weightThreshold":null,"oversizeThreshold":null,"staffReviewRequiredWhenThresholdConfigured":true},
+    "destinationPolicy": "CONTIGUOUS_US_ONLY_NO_PO_BOX_NO_APO_FPO_DPO"
+  },
+  "customerInputs": {
+    "allergyInput": {"required":true,"allowNoneValue":true,"noneValue":"NONE","maxCharacters":1000,"label":"Allergy Information — Required","helperText":"List all food allergies and sensitivities for this order, or enter NONE. This field prints as a prominent allergy alert for the kitchen."},
+    "specialInstructions": {"required":false,"openEnded":true,"maxCharacters":2000,"label":"Made to Your Satisfaction — Kitchen Comments","helperText":"Tell Chef Fatu how you would like your order prepared, including spice or heat preference, seasoning notes, texture preferences, sauce requests or other preparation details. The kitchen reviews every comment and will make reasonable efforts to prepare your dishes to your satisfaction.","allergySeparationNotice":"Do not place allergy information only in this box. Complete the required Allergy Information field."},
+    "shippingNotes": {"required":false,"openEnded":true,"maxCharacters":1000},
+    "holidayRequest": {"required":false,"openEnded":true,"maxCharacters":1000,"doesNotGuaranteeFulfillment":true}
+  },
+  "products": [
+    {"slug":"palm-butter","name":"Palm Butter","photoMenuPage":1,"imageAsset":"assets/products/palm-butter.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"chicken-gravy","name":"Chicken Gravy","photoMenuPage":1,"imageAsset":"assets/products/chicken-gravy.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE","dishNote":"Seafood tier is enabled by owner override; naming is admin-editable."},
+    {"slug":"cabbage-stew","name":"Cabbage Stew","photoMenuPage":1,"imageAsset":"assets/products/cabbage-stew.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"kidney-beans","name":"Kidney Beans","photoMenuPage":1,"imageAsset":"assets/products/kidney-beans.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"potato-greens","name":"Potato Greens","photoMenuPage":1,"imageAsset":"assets/products/potato-greens.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE","availabilityRule":{"staffApprovalRequiredBeforeCart":true,"customerMessage":"Contact Fatu's Kitchen before ordering or paying. Fresh potato greens are not always available in Texas."}},
+    {"slug":"beans-torboghee","name":"Beans Torboghee","photoMenuPage":1,"imageAsset":"assets/products/beans-torboghee.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"okra-sauce","name":"Okra Sauce","photoMenuPage":1,"imageAsset":"assets/products/okra-sauce.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"goat-pepper-soup","name":"Goat Pepper Soup","photoMenuPage":1,"imageAsset":"assets/products/goat-pepper-soup.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE","dishNote":"Seafood tier is enabled by owner override; naming is admin-editable."},
+    {"slug":"collard-greens","name":"Collard Greens","photoMenuPage":2,"imageAsset":"assets/products/collard-greens.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"palava-sauce","name":"Palava Sauce","photoMenuPage":2,"imageAsset":"assets/products/palava-sauce.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"kittley-torborgee","name":"Kittley Torborgee","photoMenuPage":2,"imageAsset":"assets/products/kittley-torborgee.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"fried-rice","name":"Fried Rice","photoMenuPage":2,"imageAsset":"assets/products/fried-rice.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE","supportsOptionalAddOns":true,"dishNote":"Included in tray catalog; optional side/add-on SKUs may be enabled later."},
+    {"slug":"pepper-crab","name":"Pepper Crab","photoMenuPage":2,"imageAsset":"assets/products/pepper-crab.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE","dishNote":"Crustacean shellfish warning is mandatory for crab recipe."},
+    {"slug":"egusi-soup","name":"Egusi Soup","photoMenuPage":2,"imageAsset":"assets/products/egusi-soup.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"cassava-leaf","name":"Cassava Leaf","photoMenuPage":2,"imageAsset":"assets/products/cassava-leaf.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE"},
+    {"slug":"hen-stew","name":"Hen Stew","photoMenuPage":2,"imageAsset":"assets/products/hen-stew.jpg","supportsTiers":["MIXED_MEAT","SEAFOOD"],"publicationStatus":"ACTIVE","dishNote":"Seafood tier is enabled by owner override; naming is admin-editable."}
+  ],
+  "productContent": [
+    {"slug":"palm-butter","shortDescription":"A rich Liberian palm-fruit stew layered with savory meat or seafood and adjustable pepper heat.","longDescription":"Creamy palm-fruit sauce is slowly simmered with aromatics and your selected protein for a deeply savory, earthy and comforting Liberian favorite.","culinaryNutritionBaselineSlug":"palm-butter"},
+    {"slug":"chicken-gravy","shortDescription":"Liberian-style tomato and pepper gravy with aromatic herbs and your selected protein.","longDescription":"A glossy, savory gravy built from tomato, peppers, onion, garlic and warming aromatics, prepared with the selected Mixed Meat or Seafood option.","culinaryNutritionBaselineSlug":"chicken-gravy"},
+    {"slug":"cabbage-stew","shortDescription":"Tender cabbage and savory protein simmered in a seasoned tomato-forward Liberian stew.","longDescription":"Cabbage, tomato, onion and aromatics cook down with the selected meat or seafood into a satisfying stew with gentle sweetness and adjustable heat.","culinaryNutritionBaselineSlug":"cabbage-stew"},
+    {"slug":"kidney-beans","shortDescription":"Hearty kidney beans in a thick, savory pepper-and-onion gravy with optional smoked depth.","longDescription":"Creamy kidney beans are simmered with tomato, onion, garlic, pepper and your selected protein for a filling Liberian-style bean dish.","culinaryNutritionBaselineSlug":"kidney-beans"},
+    {"slug":"potato-greens","shortDescription":"Sweet potato leaves slow-cooked with red palm oil, savory protein and bold Liberian seasoning.","longDescription":"Fresh potato greens are carefully cooked with palm oil, aromatics and the selected protein. Availability must be confirmed before ordering or paying.","culinaryNutritionBaselineSlug":"potato-greens"},
+    {"slug":"beans-torboghee","shortDescription":"A bold Liberian bean stew with palm-oil richness, pepper heat and smoky savory flavor.","longDescription":"Beans are slowly cooked with traditional torboghee-style palm oil, onion, pepper and selected proteins for an intense, distinctive and deeply satisfying dish.","culinaryNutritionBaselineSlug":"beans-torboghee"},
+    {"slug":"okra-sauce","shortDescription":"Silky Liberian okra sauce with savory stock, aromatic pepper and selected meat or seafood.","longDescription":"Fresh okra creates a naturally thick sauce enriched with onion, pepper, oil and the selected protein for classic West African comfort.","culinaryNutritionBaselineSlug":"okra-sauce"},
+    {"slug":"goat-pepper-soup","shortDescription":"Aromatic Liberian pepper broth with tender protein, warming spices and adjustable heat.","longDescription":"A light but deeply seasoned broth of onion, garlic, ginger, spices and pepper surrounds tender goat or the selected protein option.","culinaryNutritionBaselineSlug":"goat-pepper-soup"},
+    {"slug":"collard-greens","shortDescription":"Slow-braised collard greens with savory protein, aromatic onion and Liberian pepper warmth.","longDescription":"Tender collard greens are braised with oil, onion, seasoning and your selected protein for a smoky, earthy and comforting dish.","culinaryNutritionBaselineSlug":"collard-greens"},
+    {"slug":"palava-sauce","shortDescription":"Leafy Liberian palava sauce with palm-oil richness and savory meat or seafood.","longDescription":"Traditional greens cook down with red palm oil, onion, pepper and selected protein into a glossy sauce with vegetal depth and bold flavor.","culinaryNutritionBaselineSlug":"palava-sauce"},
+    {"slug":"kittley-torborgee","shortDescription":"Bold bitterball torboghee with fermented-palm character, smoky protein and pepper heat.","longDescription":"Kittley, also known as bitterball eggplant, is cooked with torboghee-style palm oil, aromatics and selected proteins for a distinctly Liberian flavor.","culinaryNutritionBaselineSlug":"kittley-torborgee"},
+    {"slug":"fried-rice","shortDescription":"Colorful Liberian-style fried rice with vegetables, savory seasoning and selected protein.","longDescription":"Rice is wok-fried with vegetables, onion, garlic, seasoning and your selected protein for a festive, satisfying tray favorite.","culinaryNutritionBaselineSlug":"fried-rice"},
+    {"slug":"pepper-crab","shortDescription":"Sweet crab coated in a bright, garlicky and spicy Liberian-style seasoning.","longDescription":"Crab is seasoned with pepper, garlic, aromatic spices and bright acidity for a bold seafood dish with adjustable heat.","culinaryNutritionBaselineSlug":"pepper-crab"},
+    {"slug":"egusi-soup","shortDescription":"Thick, nutty-seed soup with leafy greens, palm-oil richness and savory selected protein.","longDescription":"Ground egusi melon seed creates a rich body around greens, pepper, aromatics and meat or seafood for a hearty West African favorite.","culinaryNutritionBaselineSlug":"egusi-soup"},
+    {"slug":"cassava-leaf","shortDescription":"Deep-green cassava leaf stew slow-cooked with palm oil, smoky protein and Liberian seasoning.","longDescription":"Finely prepared cassava leaves are simmered until tender with palm oil, aromatics and selected proteins for concentrated savory flavor.","culinaryNutritionBaselineSlug":"cassava-leaf"},
+    {"slug":"hen-stew","shortDescription":"Slow-simmered tomato-and-pepper stew with tender hen or selected protein and aromatic seasoning.","longDescription":"A rich Liberian-style stew of tomato, onion, peppers, garlic and stock surrounds tender hen or the selected Seafood option.","culinaryNutritionBaselineSlug":"hen-stew"}
+  ],
+  "variantGeneration": {
+    "generatePricingMatrixForEveryProduct": true,
+    "generatedVariantCount": 64,
+    "generatedVariantsActive": true,
+    "activationRequires": []
+  }
+}

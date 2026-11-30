@@ -1,0 +1,78 @@
+:root{--green:#123f32;--orange:#ef5a12;--cream:#fff9ee;--ink:#17251f;--muted:#65736c;--danger:#a61b1b;--gold:#e8b65b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+.previewBanner{position:sticky;top:0;z-index:30;display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:10px 16px;background:#ffe16a;color:#3b2d00;border-bottom:2px solid #8c6a00;text-align:center}
+.previewBanner strong{letter-spacing:.08em}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(18px,5vw,72px);background:var(--green);color:white}
+header a{color:white;text-decoration:none}
+.brand{font-family:Georgia,serif;font-size:1.7rem;font-weight:700}
+nav{display:flex;gap:20px}
+main{max-width:1440px;margin:auto;padding:0 clamp(16px,4vw,56px) 80px}
+.hero,.pageIntro{padding:64px 0 32px}
+.hero h1,.pageIntro h1{max-width:850px;margin:8px 0;font:700 clamp(2.2rem,5vw,4.8rem)/1.04 Georgia,serif}
+.eyebrow{color:var(--orange);font-weight:800;letter-spacing:.16em}
+.shippingBanner{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px;padding:16px 20px;border-radius:12px;background:#e6f0d9}
+.catalogGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px}
+.dishCard{overflow:hidden;border:1px solid #ded7c9;border-radius:18px;background:white;box-shadow:0 8px 26px #163d2d12}
+.dishImage{width:100%;height:170px;object-fit:cover}
+.dishBody{padding:20px}
+.dishBody h2{font:700 1.55rem Georgia,serif;margin:0}
+.dishBody label,.checkout label{display:grid;gap:7px;margin:14px 0;font-weight:700}
+.dishBody select,.dishBody input,.checkout input,.checkout select,.checkout textarea,.dashboard input,.dashboard select,.dashboard textarea,.accountPanel input{width:100%;padding:12px;border:1px solid #a8b2ac;border-radius:8px;background:white;font:inherit}
+.checkout textarea{min-height:105px}
+.segmented{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segmented button{padding:10px;border:1px solid var(--green);border-radius:8px;background:white;color:var(--green);font-weight:700}
+.segmented button[aria-pressed=true]{background:var(--green);color:white}
+fieldset{margin:16px 0;padding:0;border:0}
+legend{font-weight:800;margin-bottom:8px}
+.primary{width:100%;padding:14px 18px;border:0;border-radius:10px;background:var(--orange);color:white;font-weight:800;font-size:1rem}
+.primary:disabled{opacity:.5}
+.availability,.allergenAlert,.errorBox{padding:12px;border-left:5px solid var(--danger);background:#fff0f0;color:#661111}
+.ruleNote{font-weight:700;color:#7b3d00}
+.details{margin:16px 0;border-top:1px solid #ded7c9;padding-top:12px}
+.details summary{cursor:pointer;font-weight:800}
+.detailsBody{padding-top:10px}
+.nutritionGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0}
+.finePrint,small{display:block;color:var(--muted);font-size:.84rem;line-height:1.45}
+.floatingCart{position:fixed;right:24px;bottom:24px;padding:15px 22px;border-radius:999px;background:var(--green);color:white;text-decoration:none;font-weight:800;box-shadow:0 8px 30px #0005}
+.checkout{display:grid;gap:20px;max-width:900px}
+.checkout section,.minimum,.successBox,.errorBox{padding:22px;border-radius:14px;background:white;border:1px solid #ded7c9}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.minimum div{display:flex;justify-content:space-between}
+.minimum progress{width:100%;height:16px;margin:10px 0;accent-color:var(--orange)}
+.cartLine{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eee}
+.cartLine button{border:0;background:none;color:var(--danger)}
+.successBox{border-color:#76a377;background:#edf8ed}
+footer{padding:28px;text-align:center;background:#0b2c23;color:white}
+.buttonRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reorderAction{margin-top:14px;font-size:1.05rem}
+.accountHistory{max-width:900px;margin-bottom:28px;padding:22px;border:1px solid #ded7c9;border-radius:14px;background:#fff}
+.historyList{display:grid;gap:8px;margin-top:20px}
+.historyRow{display:flex;justify-content:space-between;gap:18px;padding:12px;border-bottom:1px solid #eee}
+.historyRow span:first-child{display:grid;gap:4px}
+.reviewChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reviewChecks label{display:flex;grid-template-columns:auto 1fr;align-items:center;gap:8px;margin:0;padding:9px;border:1px solid #ded7c9;border-radius:8px;background:#fff}
+.reviewChecks input{width:auto}
+.secondary{padding:14px 18px;border:1px solid var(--green);border-radius:10px;background:white;color:var(--green);font-weight:800}
+.secondaryLink{display:inline-block;padding:12px 16px;border:1px solid var(--green);border-radius:10px;color:var(--green);font-weight:800;text-decoration:none}
+.choiceRow{display:flex!important;grid-template-columns:auto 1fr!important;align-items:center;gap:10px}.choiceRow input{width:auto!important}
+.paymentChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.paymentChoice{display:grid;gap:5px;padding:16px;border:2px solid #c8d0cb;border-radius:12px;background:#fff;color:var(--ink);text-align:left}.paymentChoice.active{border-color:var(--orange);background:#fff4ea}.manualInstructions{margin-top:16px;padding:16px;border-left:5px solid var(--orange);background:#fff6dd}.manualInstructions li{margin:7px 0}
+.accountPanel,.currentOrder{max-width:900px;margin-bottom:28px;padding:22px;border:1px solid #ded7c9;border-radius:14px;background:#fff}.accountPanel label,.dashboard label{display:grid;gap:7px;margin:12px 0;font-weight:700}.sectionHeading{display:flex;justify-content:space-between;align-items:center;gap:14px}.linkButton{padding:5px;border:0;background:none;color:var(--green);font-weight:800;text-decoration:underline}.dangerText{color:var(--danger)}
+.statusGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.statusGrid span,.installments>div{padding:12px;border-radius:8px;background:#eef3ef}.installments{display:grid;gap:8px;margin:12px 0}.installments>div{display:flex;justify-content:space-between;gap:12px}.dangerButton{margin-top:16px;padding:12px 16px;border:1px solid var(--danger);border-radius:9px;background:#fff;color:var(--danger);font-weight:800}
+.rowActions{display:flex;align-items:center;gap:8px}.sandboxBanner{position:sticky;top:72px;z-index:10;margin-bottom:20px;padding:14px;border:2px solid #8c6a00;border-radius:10px;background:#ffe16a;color:#3b2d00}.operationsForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin-bottom:18px;padding:18px;border:1px solid #ded7c9;border-radius:12px;background:white}.operationsForm h3{grid-column:1/-1}.traceItem{margin-top:10px;padding:10px;border:1px solid #d7d1c6;border-radius:8px;background:#f7faf8}.dashboard section{margin:26px 0}.dashboard details{margin-top:12px;padding-top:10px;border-top:1px solid #eee}.dashboard summary{cursor:pointer;font-weight:800}
+.staffLogin{display:grid;grid-template-columns:minmax(260px,460px) 220px;gap:12px;align-items:end;margin-bottom:22px}
+.queueGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px}
+.queueCard{padding:18px;border:1px solid #d7d1c6;border-radius:14px;background:white}
+.allergyCard{border:3px solid var(--danger)}
+.statusPill{float:right;padding:5px 9px;border-radius:999px;background:#e6f0d9;font-size:.75rem;font-weight:800}
+.commentBox{margin:12px 0;padding:12px;background:#fff6dd;border-left:5px solid var(--gold)}
+.printRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #eee;font-size:.82rem}
+@media(max-width:640px){.formGrid{grid-template-columns:1fr}
+.buttonRow,.staffLogin{grid-template-columns:1fr}
+.sectionHeading,.historyRow,.installments>div{align-items:flex-start;flex-direction:column}.rowActions{width:100%;justify-content:flex-start}.sandboxBanner{top:118px}
+.segmented{grid-template-columns:1fr}
+.hero{padding-top:40px}
+.floatingCart{right:14px;bottom:14px}
+}
+
+.actionPage{min-height:75vh;display:grid;place-items:center;padding:2rem 1rem;background:#f7f2e8}.actionCard{width:min(620px,100%);background:#fff;border:1px solid #d8cbb7;border-radius:18px;padding:clamp(1.25rem,4vw,2.5rem);box-shadow:0 18px 45px rgba(28,52,42,.12)}.actionCard label{display:grid;gap:.45rem;margin:1rem 0}.actionCard input{padding:.8rem;border:1px solid #b9b2a6;border-radius:8px}.milestoneActions{display:grid;gap:.5rem;margin:1rem 0}.milestoneActions button{text-align:left}
