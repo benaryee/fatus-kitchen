@@ -31,14 +31,8 @@ services:
         condition: service_healthy
     volumes:
       - ./sql:/migrations:ro
-    command:
-      - /bin/sh
-      - -ec
-      - |
-        for file in /migrations/001_core_schema.sql /migrations/002_menu_catalog_and_manual_payments.sql /migrations/003_catalog_ops_rules_v1_1.sql /migrations/004_go_live_catalog_activation_v1_2.sql /migrations/005_culinary_nutrition_and_customer_preferences_v1_3.sql /migrations/006_checkout_manual_payment_intents_v1_4.sql /migrations/007_verified_payments_kitchen_and_order_access_v1_5.sql /migrations/008_launch_preview_and_print_compatibility_v1_6.sql /migrations/009_reorder_and_owner_feedback_v1_7.sql /migrations/010_backend_api_completion_v1_9.sql /migrations/011_payments_refunds_print_idempotency_v1_9.sql; do
-          echo "Applying $${file}"
-          psql "$${DATABASE_URL}" -v ON_ERROR_STOP=1 -f "$${file}"
-        done
+      - ./scripts/migrate.sh:/usr/local/bin/migrate:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/migrate"]
 
   api-preview:
     build:

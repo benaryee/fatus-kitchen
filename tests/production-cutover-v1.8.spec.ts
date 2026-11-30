@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('production runtime template is live-only and preserves verified manual destinations', async () => {
@@ -46,18 +46,19 @@ test('production proxy covers apex and www without exposing preview', async () =
 });
 
 test('production migrations are ordered and checksum tracked', async () => {
-  const migration = await read('scripts/migrate-production-container.sh');
+  const migration = await read('scripts/migrate.sh');
   assert.match(migration, /app_schema_migrations/);
   assert.match(migration, /sha256sum/);
-  const positions = [
-    '001_core_schema.sql',
-    '002_menu_catalog_and_manual_payments.sql',
-    '009_reorder_and_owner_feedback_v1_7.sql',
-  ].map((name) => migration.indexOf(name));
-  assert.ok(positions.every((position) => position >= 0));
+  assert.match(migration, /\[0-9\]\[0-9\]\[0-9\]_\*\.sql/);
+  for (const compose of ['docker-compose.production.yml', 'docker-compose.preview.yml'])
+    assert.match(await read(compose), /scripts\/migrate\.sh/);
+  // The runner applies files in glob order, so prefixes must be unique and gap-free.
+  const files = (await readdir(new URL('../sql', import.meta.url)))
+    .filter((name) => name.endsWith('.sql'))
+    .sort();
   assert.deepEqual(
-    [...positions].sort((a, b) => a - b),
-    positions,
+    files.map((name) => name.slice(0, 4)),
+    files.map((_, index) => `${String(index + 1).padStart(3, '0')}_`),
   );
 });
 

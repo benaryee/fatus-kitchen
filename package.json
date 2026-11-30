@@ -14,7 +14,7 @@
     "test": "npm run build -w @fatu/domain && npm run build -w @fatu/api && node --experimental-strip-types --test tests/*.spec.ts packages/domain/tests/*.spec.ts apps/worker/tests/*.spec.ts",
     "typecheck": "npm run typecheck -w @fatu/domain && npm run build -w @fatu/domain && npm run typecheck -w @fatu/api && npm run typecheck -w @fatu/worker && npm run typecheck -w @fatu/storefront",
     "ci:verify": "npm ci && npm run format:check && npm run catalog:sync && npm test && npm run typecheck && npm run build",
-    "migrate:staging": "./scripts/run-additive-migrations.sh",
+    "migrate:staging": "MIGRATIONS_DIR=sql ./scripts/migrate.sh",
     "production:validate": "./scripts/validate-production-env.sh .env.production",
     "production:start": "./scripts/start-production-vps.sh",
     "production:verify": "./scripts/verify-production.sh .env.production",

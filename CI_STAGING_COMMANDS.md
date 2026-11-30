@@ -24,7 +24,7 @@ set -a
 . ./.env
 set +a
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f path/to/core-schema.sql
-./scripts/run-additive-migrations.sh
+npm run migrate:staging
 ```
 
 The additive sequence is `002` through `007`. Migration `007` adds verified-payment promotions, reservations, transactional outbox records, kitchen queue records, print jobs, and guest/account order projections.
@@ -35,7 +35,7 @@ The additive sequence is `002` through `007`. Migration `007` adds verified-paym
 node scripts/staging-preflight.mjs
 docker compose --env-file .env -f docker-compose.staging.yml build --pull
 docker compose --env-file .env -f docker-compose.staging.yml up -d postgres redis
-./scripts/run-additive-migrations.sh
+npm run migrate:staging
 docker compose --env-file .env -f docker-compose.staging.yml up -d api worker storefront
 docker compose --env-file .env -f docker-compose.staging.yml ps
 curl --fail http://localhost:4000/health

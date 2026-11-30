@@ -2,15 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
-test('preview deployment is self-contained from core schema through migration 009', async () => {
+test('preview deployment applies every migration from the core schema with the tracked runner', async () => {
   await access(new URL('../sql/001_core_schema.sql', import.meta.url));
   const compose = await read('docker-compose.preview.yml');
-  for (const migration of [
-    '001_core_schema.sql',
-    '002_menu_catalog_and_manual_payments.sql',
-    '009_reorder_and_owner_feedback_v1_7.sql',
-  ])
-    assert.match(compose, new RegExp(migration));
+  assert.match(compose, /\.\/sql:\/migrations:ro/);
+  assert.match(compose, /scripts\/migrate\.sh:\/usr\/local\/bin\/migrate/);
 });
 test('preview compose includes isolated data, app, worker, storefront and proxy services', async () => {
   const compose = await read('docker-compose.preview.yml');

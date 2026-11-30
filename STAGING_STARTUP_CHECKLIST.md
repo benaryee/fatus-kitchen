@@ -33,7 +33,7 @@ Apply the previously approved core schema migration first. Then run:
 set -a
 . ./.env
 set +a
-./scripts/run-additive-migrations.sh
+npm run migrate:staging
 ```
 
 The additive sequence is `002` through `007`. Migration `004` aborts unless exactly 64 variants are active.

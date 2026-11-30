@@ -49,7 +49,8 @@ Migration `004` asserts that exactly 64 menu variants are active and aborts the 
 - `docker-compose.production.yml`: isolated PostgreSQL 16, Redis 7, migration, API, worker, storefront, and Caddy production stack.
 - `.env.production.runtime.example`: fail-closed live configuration with verified manual-payment identifiers.
 - `deploy/caddy/Caddyfile.production`: HTTPS apex service and permanent `www` redirect; no preview route.
-- `scripts/migrate-production-container.sh`: ordered, checksum-tracked execution of migrations `001–009`.
+- `scripts/migrate.sh`: ordered, checksum-tracked execution of every `sql/NNN_*.sql` migration, shared by production and preview.
+- `scripts/create-staff-user.sh`: creates a staff identity whose id is entered in the kitchen dashboard for audit records.
 - `scripts/validate-production-env.sh`: rejects placeholders, sandbox/synthetic modes, preview data, non-live gateway keys, and GoDaddy parking IPs.
 - `scripts/start-production-vps.sh`, `scripts/verify-production.sh`, `scripts/production-readiness-audit.sh`, `scripts/verify-redis-replay.sh`, and `scripts/backup-production.sh`: executable cutover, verification, audit, recovery, and backup operations.
 - `PRODUCTION_CUTOVER_RUNBOOK_v1.8.0.md`: chronological server, data, gateway, DNS, SSL, acceptance-order, and activation sequence.
