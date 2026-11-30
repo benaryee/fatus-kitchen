@@ -52,7 +52,6 @@ export class CheckoutQuoteDto {
   @Type(() => CartLineDto)
   lines!: CartLineDto[];
   @ValidateNested() @Type(() => AddressDto) address!: AddressDto;
-  @IsInt() @Min(0) @Max(1_000_000) discountCents = 0;
   @IsInt() @Min(0) @Max(1_000_000) tipCents = 0;
   @ValidateNested() @Type(() => CustomerPreferencesDto) customerPreferences!: CustomerPreferencesDto;
   @IsOptional() @IsIn(['STANDARD', 'CATERING']) orderType: 'STANDARD' | 'CATERING' = 'STANDARD';

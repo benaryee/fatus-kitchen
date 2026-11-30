@@ -146,7 +146,6 @@ export function CheckoutForm() {
       phone: form.get('phone'),
       lines: lines.map(({ id, name, imageUrl, ...line }) => line),
       address,
-      discountCents: 0,
       tipCents,
       customerPreferences: {
         allergyInput: form.get('allergyInput'),

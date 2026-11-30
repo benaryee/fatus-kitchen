@@ -34,10 +34,13 @@ export class CheckoutService {
         message: 'Enter allergy information or type NONE.',
       });
     if (errors.length) return { ok: false, errors };
+    // There are no discount codes yet. A future discount must be resolved here on the server
+    // (for example from a validated code), never accepted as an amount from the client.
+    const discountCents = 0;
     const merchandise = merchandiseTotalCents(lines);
-    const merchandiseAfterDiscounts = Math.max(0, merchandise - dto.discountCents);
+    const merchandiseAfterDiscounts = Math.max(0, merchandise - discountCents);
     const taxQuote = await this.tax.quote(dto.address, merchandiseAfterDiscounts);
-    const quote = calculateQuote(lines, dto.discountCents, taxQuote.taxCents, dto.tipCents);
+    const quote = calculateQuote(lines, discountCents, taxQuote.taxCents, dto.tipCents);
     errors.push(...minimumRuleError(quote));
     const dispatch = nextTuesdayDispatch(
       new Date(),
