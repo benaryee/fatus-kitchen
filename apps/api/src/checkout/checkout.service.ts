@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  TUESDAY_UPS_FLAT_RATE_CENTS,
   calculateQuote,
   merchandiseTotalCents,
   minimumRuleError,
@@ -39,7 +40,11 @@ export class CheckoutService {
     const discountCents = 0;
     const merchandise = merchandiseTotalCents(lines);
     const merchandiseAfterDiscounts = Math.max(0, merchandise - discountCents);
-    const taxQuote = await this.tax.quote(dto.address, merchandiseAfterDiscounts);
+    const taxQuote = await this.tax.quote(
+      dto.address,
+      merchandiseAfterDiscounts,
+      TUESDAY_UPS_FLAT_RATE_CENTS,
+    );
     const quote = calculateQuote(lines, discountCents, taxQuote.taxCents, dto.tipCents);
     errors.push(...minimumRuleError(quote));
     const dispatch = nextTuesdayDispatch(

@@ -63,8 +63,7 @@ if [ "$PAYPAL_ENABLED" = true ]; then
   [ -n "$(value PAYPAL_WEBHOOK_ID)" ] || { echo "ERROR: enabled PayPal webhook id is required."; exit 1; }
 fi
 
-[ -n "$(value TAX_QUOTE_API_URL)" ] || { echo "ERROR: live tax provider URL required."; exit 1; }
-[ -n "$(value TAX_QUOTE_API_KEY)" ] || { echo "ERROR: live tax provider key required."; exit 1; }
+case "$(value STRIPE_TAX_API_KEY)" in sk_live_*|rk_live_*) ;; *) echo "ERROR: STRIPE_TAX_API_KEY must be a live-mode Stripe secret or restricted key."; exit 1;; esac
 [ "$(value FULFILLMENT_ACTION_SECRET | wc -c)" -ge 33 ] || { echo "ERROR: FULFILLMENT_ACTION_SECRET must contain at least 32 characters."; exit 1; }
 if [ -z "$(value SMTP_URL)" ]; then
   [ -n "$(value SMTP_HOST)" ] || { echo "ERROR: SMTP_HOST or SMTP_URL is required for owner order notifications."; exit 1; }

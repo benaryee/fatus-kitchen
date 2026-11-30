@@ -13,8 +13,7 @@ export interface AppEnv {
   PRINT_DISPATCH_ENABLED: false;
   STRIPE_ENABLED: boolean;
   PAYPAL_ENABLED: boolean;
-  TAX_QUOTE_API_URL?: string;
-  TAX_QUOTE_API_KEY?: string;
+  STRIPE_TAX_API_KEY?: string;
   ALLOW_STAGING_TAX_ESTIMATES: boolean;
   STAGING_TAX_RATE_BPS: number;
   POTATO_GREENS_AVAILABLE: boolean;
@@ -63,8 +62,7 @@ export function validateEnv(env: Record<string, unknown>): AppEnv {
   const paypalSecret = String(env.PAYPAL_CLIENT_SECRET ?? '').trim() || undefined;
   const paypalWebhook = String(env.PAYPAL_WEBHOOK_ID ?? '').trim() || undefined;
   const allowStaging = bool(env.ALLOW_STAGING_TAX_ESTIMATES, appEnvironment !== 'production');
-  const taxUrl = String(env.TAX_QUOTE_API_URL ?? '').trim() || undefined;
-  const taxKey = String(env.TAX_QUOTE_API_KEY ?? '').trim() || undefined;
+  const stripeTaxKey = String(env.STRIPE_TAX_API_KEY ?? '').trim() || undefined;
   const guestSecret = configured(env, 'GUEST_ACCESS_TOKEN_SECRET', nodeEnv);
   const fulfillmentSecret = String(env.FULFILLMENT_ACTION_SECRET ?? guestSecret).trim();
   const inboundSecret = String(env.INBOUND_MAIL_WEBHOOK_SECRET ?? '').trim() || undefined;
@@ -83,8 +81,10 @@ export function validateEnv(env: Record<string, unknown>): AppEnv {
     throw new Error('Stripe keys are required only when STRIPE_ENABLED=true.');
   if (paypalEnabled && (!paypalClient || !paypalSecret || !paypalWebhook))
     throw new Error('PayPal credentials are required only when PAYPAL_ENABLED=true.');
-  if (appEnvironment === 'production' && !taxUrl)
-    throw new Error('TAX_QUOTE_API_URL is required in production; staging tax estimates are forbidden.');
+  if (appEnvironment === 'production' && !stripeTaxKey)
+    throw new Error('STRIPE_TAX_API_KEY is required in production; staging tax estimates are forbidden.');
+  if (appEnvironment === 'production' && stripeTaxKey && !/^(sk|rk)_live_/.test(stripeTaxKey))
+    throw new Error('Production STRIPE_TAX_API_KEY must be a live-mode secret or restricted key.');
   if (fulfillmentSecret.length < 32)
     throw new Error('FULFILLMENT_ACTION_SECRET must contain at least 32 characters.');
   return {
@@ -102,8 +102,7 @@ export function validateEnv(env: Record<string, unknown>): AppEnv {
     PRINT_DISPATCH_ENABLED: false,
     STRIPE_ENABLED: stripeEnabled,
     PAYPAL_ENABLED: paypalEnabled,
-    TAX_QUOTE_API_URL: taxUrl,
-    TAX_QUOTE_API_KEY: taxKey,
+    STRIPE_TAX_API_KEY: stripeTaxKey,
     ALLOW_STAGING_TAX_ESTIMATES: allowStaging && appEnvironment !== 'production',
     STAGING_TAX_RATE_BPS: Number(env.STAGING_TAX_RATE_BPS ?? 825),
     POTATO_GREENS_AVAILABLE: bool(env.POTATO_GREENS_AVAILABLE, false),

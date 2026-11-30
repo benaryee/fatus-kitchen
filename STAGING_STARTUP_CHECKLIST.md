@@ -4,7 +4,7 @@
 
 1. Copy `.env.example` to `.env`.
 2. Replace every `<replace-...>` value. Use test-mode gateway credentials in staging.
-3. Keep `ALLOW_STAGING_TAX_ESTIMATES=true` only in staging. Production startup rejects a missing live tax endpoint.
+3. Keep `ALLOW_STAGING_TAX_ESTIMATES=true` only in staging. Production startup requires a live `STRIPE_TAX_API_KEY`.
 4. Keep `POTATO_GREENS_AVAILABLE=false` until operations confirms an ordering window.
 5. Set `HOLIDAY_BLACKOUT_DATES` as comma-separated `YYYY-MM-DD` Tuesday dates when required.
 6. Run `node scripts/staging-preflight.mjs`.
