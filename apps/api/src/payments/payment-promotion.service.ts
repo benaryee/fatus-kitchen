@@ -136,7 +136,7 @@ export class PaymentPromotionService {
             [input.orderId],
           );
           await client.query(
-            `INSERT INTO transactional_outbox(aggregate_type,aggregate_id,event_type,payload) VALUES('ORDER',$1,'ORDER_PAYMENT_VERIFIED',jsonb_build_object('orderId',$1::text,'promotionId',$2::text)) ON CONFLICT(aggregate_type,aggregate_id,event_type) DO NOTHING`,
+            `INSERT INTO transactional_outbox(aggregate_type,aggregate_id,event_type,payload) VALUES('ORDER',$1::uuid,'ORDER_PAYMENT_VERIFIED',jsonb_build_object('orderId',$1::uuid::text,'promotionId',$2::text)) ON CONFLICT(aggregate_type,aggregate_id,event_type) DO NOTHING`,
             [input.orderId, inserted.rows[0].id],
           );
         } else

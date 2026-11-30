@@ -24,7 +24,7 @@ export class OrderAccessService {
     private readonly db: DatabaseService,
     private readonly authorization: OrderAuthorizationService,
   ) {}
-  private readonly select = `SELECT s.order_id,s.order_number,o.status::text order_status,o.payment_status::text,ps.status::text payment_schedule_status,ps.balance_remaining::text,s.payment_verification_state,s.paid_at,s.kitchen_queued_at,c.cart_payload,c.customer_preferences,c.dispatch_payload,s.created_at FROM order_operational_state s JOIN orders o ON o.id=s.order_id JOIN payment_schedules ps ON ps.order_id=o.id JOIN order_cart_snapshots c USING(order_id)`;
+  private readonly select = `SELECT s.order_id,s.order_number,o.status::text order_status,o.payment_status::text,ps.status::text payment_schedule_status,ps.balance_remaining::text,s.payment_verification_state,s.paid_at,s.kitchen_queued_at,c.cart_payload,c.customer_preferences,c.dispatch_payload,s.created_at FROM order_operational_state s JOIN orders o ON o.id=s.order_id JOIN payment_schedules ps ON ps.order_id=o.id JOIN order_cart_snapshots c ON c.order_id=s.order_id`;
   private publicOrder(row: OrderRow) {
     return {
       orderId: row.order_id,
