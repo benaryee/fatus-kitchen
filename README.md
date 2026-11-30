@@ -37,7 +37,7 @@ This consolidated candidate preserves every locked catalog and ordering rule, in
 7. Run `sql/007_verified_payments_kitchen_and_order_access_v1_5.sql`.
 8. Run `sql/008_launch_preview_and_print_compatibility_v1_6.sql`.
 9. Run `sql/009_reorder_and_owner_feedback_v1_7.sql`.
-10. Copy the production and preview environment templates to server-side secret files, replace every placeholder, and keep the resulting secret files outside source control.
+10. Copy `.env.production.runtime.example` / `.env.preview.runtime.example` to server-side secret files, replace every placeholder, and keep the resulting secret files outside source control.
 11. Deploy `assets/products/` to the storefront asset bucket without changing paths in `config/product-image-map.json`.
 12. Run `npm ci`, `npm test`, `npm run typecheck`, and `npm run build` in the release pipeline.
 13. For the immediate owner preview, follow `PREVIEW_DEPLOYMENT_RECOVERY_v1.7.1.md`; then follow `DAYS_11_14_LAUNCH_CUTOVER_RUNBOOK.md` and `OWNER_REVIEW_FEEDBACK_WORKFLOW.md` for production webhooks, DNS, TLS, and launch authorization.
@@ -82,7 +82,6 @@ Migration `004` asserts that exactly 64 menu variants are active and aborts the 
 - `apps/worker/`: BullMQ outbox, kitchen preparation, and print-dispatch workers.
 - `sql/007_verified_payments_kitchen_and_order_access_v1_5.sql`: payment event ledger, promotion/reservation state, outbox, kitchen records, print jobs, and order-access projections.
 - `CI_STAGING_COMMANDS.md` and `.github/workflows/ci.yml`: exact connected-environment verification and deployment commands.
-- `.env.production.template` and `.env.preview.template`: mutually exclusive live/sandbox modes, distinct databases/Redis namespaces, exact origins, cookie scopes, and canonical URLs.
 - `deploy/caddy/Caddyfile`, `deploy/nginx/fatukitchens.conf`, and `docker-compose.launch.yml`: production/preview reverse proxy and TLS deployment alternatives.
 - `PREVIEW_DEPLOYMENT_RECOVERY_v1.7.1.md`, `.env.preview.runtime.example`, `docker-compose.preview.yml`, and `deploy/caddy/Caddyfile.preview`: corrected self-contained preview deployment for a real VPS, plus a temporary shareable tunnel.
 - `GODADDY_DNS_SSL_RUNBOOK.md`: compatibility pointer containing only the corrected real-VPS record pattern; obsolete parking-IP commands have been removed.

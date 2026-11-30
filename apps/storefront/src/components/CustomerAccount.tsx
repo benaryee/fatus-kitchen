@@ -6,6 +6,7 @@ export function CustomerAccount() {
   const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -29,19 +30,37 @@ export function CustomerAccount() {
     const data = await response.json();
     setBusy(false);
     if (!response.ok) {
-      setMessage(typeof data.message === 'string' ? data.message : 'Account request failed.');
+      const text = typeof data.message === 'string' ? data.message : 'Account request failed.';
+      setMessage(text);
+      if (mode === 'LOGIN' && /verify your email/i.test(text)) setUnverifiedEmail(String(form.get('email')));
       return;
     }
     if (data.accessToken) {
       localStorage.setItem('fatu-customer-token', data.accessToken);
       setMessage('Signed in. Reloading your order history…');
       window.location.reload();
-    } else
+    } else {
+      setUnverifiedEmail(String(form.get('email')));
       setMessage(
         data.delivery === 'DEVELOPMENT_ONLY'
           ? `Sandbox account created. Verify it with the development token returned by the API, then sign in.`
           : 'Account created. Check your email to verify it, then sign in.',
       );
+    }
+  }
+  async function resendVerification() {
+    setBusy(true);
+    const response = await fetch(`${API}/api/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: unverifiedEmail }),
+    }).catch(() => null);
+    setBusy(false);
+    setMessage(
+      response?.ok
+        ? 'If that account is still pending, a new verification email is on its way.'
+        : 'Could not resend the verification email. Please try again in a minute.',
+    );
   }
   function signOut() {
     localStorage.removeItem('fatu-customer-token');
@@ -96,6 +115,11 @@ export function CustomerAccount() {
         <p className="ruleNote" role="status">
           {message}
         </p>
+      )}
+      {unverifiedEmail && (
+        <button type="button" className="linkButton" disabled={busy} onClick={resendVerification}>
+          Resend verification email
+        </button>
       )}
     </section>
   );

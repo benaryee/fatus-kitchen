@@ -2,6 +2,7 @@ import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/co
 import { ConfigService } from '@nestjs/config';
 import { createHash, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto';
 import { SignJWT } from 'jose';
+import type { PoolClient } from 'pg';
 import { DatabaseService } from '../config/database.service.js';
 import type { LoginDto, RegisterDto } from './auth.dto.js';
 
@@ -31,40 +32,30 @@ export class AuthService {
   private tokenHash(token: string) {
     return createHash('sha256').update(token).digest();
   }
-  private async issueVerification(userId: string, email: string) {
+  // The token row and the outbox email commit together; the worker sends the email over SMTP.
+  private async issueVerification(client: PoolClient, userId: string, email: string) {
     const token = randomBytes(32).toString('base64url');
-    await this.db.query(
-      `INSERT INTO customer_email_verification_tokens(user_id,token_hash,expires_at) VALUES($1,$2,now()+interval '24 hours')`,
+    const row = await client.query<{ id: string }>(
+      `INSERT INTO customer_email_verification_tokens(user_id,token_hash,expires_at) VALUES($1,$2,now()+interval '24 hours') RETURNING id`,
       [userId, this.tokenHash(token)],
     );
-    const deliveryUrl = this.config.get<string>('EMAIL_VERIFICATION_DELIVERY_URL');
-    if (deliveryUrl) {
-      const response = await fetch(deliveryUrl, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${this.config.get<string>('EMAIL_VERIFICATION_API_KEY') ?? ''}`,
-        },
-        body: JSON.stringify({
-          template: 'FATU_CUSTOMER_VERIFY_EMAIL',
-          recipient: email,
-          verificationUrl: `${this.config.getOrThrow<string>('PUBLIC_BASE_URL')}/verify-email?token=${encodeURIComponent(token)}`,
-        }),
-      });
-      if (!response.ok)
-        throw new ConflictException(
-          'Account was created, but verification email delivery failed. Use resend verification.',
-        );
-      return { verificationRequired: true, delivery: 'EMAIL' };
-    }
-    if (this.config.get<string>('APP_ENVIRONMENT') === 'production')
-      throw new ConflictException('Email verification delivery is not configured.');
-    return { verificationRequired: true, delivery: 'DEVELOPMENT_ONLY', developmentVerificationToken: token };
+    const verificationUrl = `${this.config.getOrThrow<string>('PUBLIC_BASE_URL').replace(/\/$/, '')}/verify-email?token=${encodeURIComponent(token)}`;
+    await client.query(
+      `INSERT INTO transactional_outbox(aggregate_type,aggregate_id,event_type,payload) VALUES('EMAIL_VERIFICATION_TOKEN',$1,'CUSTOMER_EMAIL_VERIFICATION',$2::jsonb)`,
+      [row.rows[0].id, JSON.stringify({ recipient: email, verificationUrl })],
+    );
+    if (this.config.get<string>('APP_ENVIRONMENT') === 'development')
+      return {
+        verificationRequired: true,
+        delivery: 'DEVELOPMENT_ONLY',
+        developmentVerificationToken: token,
+      };
+    return { verificationRequired: true, delivery: 'EMAIL' };
   }
   async register(dto: RegisterDto) {
     const email = dto.email.trim().toLowerCase();
     const passwordHash = await this.hashPassword(dto.password);
-    let record: { userId: string; customerId: string };
+    let record: { customerId: string; verification: Awaited<ReturnType<AuthService['issueVerification']>> };
     try {
       record = await this.db.transaction(async (client) => {
         const user = await client.query<{ id: string }>(
@@ -75,14 +66,14 @@ export class AuthService {
           `INSERT INTO customers(user_id,first_name,last_name,email,phone,is_guest) VALUES($1,$2,$3,$4,$5,false) RETURNING id`,
           [user.rows[0].id, dto.firstName.trim(), dto.lastName.trim(), email, dto.phone.trim()],
         );
-        return { userId: user.rows[0].id, customerId: customer.rows[0].id };
+        const verification = await this.issueVerification(client, user.rows[0].id, email);
+        return { customerId: customer.rows[0].id, verification };
       });
     } catch (error: any) {
       if (error?.code === '23505') throw new ConflictException('An account already exists for this email.');
       throw error;
     }
-    const verification = await this.issueVerification(record.userId, email);
-    return { ok: true, customerId: record.customerId, ...verification };
+    return { ok: true, customerId: record.customerId, ...record.verification };
   }
   async resend(emailInput: string) {
     const email = emailInput.trim().toLowerCase();
@@ -92,11 +83,13 @@ export class AuthService {
     );
     if (!found.rowCount || found.rows[0].status === 'ACTIVE')
       return { ok: true, message: 'If a pending account exists, a verification message will be sent.' };
-    await this.db.query(
-      `UPDATE customer_email_verification_tokens SET consumed_at=now() WHERE user_id=$1 AND consumed_at IS NULL`,
-      [found.rows[0].id],
-    );
-    await this.issueVerification(found.rows[0].id, email);
+    await this.db.transaction(async (client) => {
+      await client.query(
+        `UPDATE customer_email_verification_tokens SET consumed_at=now() WHERE user_id=$1 AND consumed_at IS NULL`,
+        [found.rows[0].id],
+      );
+      await this.issueVerification(client, found.rows[0].id, email);
+    });
     return { ok: true, message: 'If a pending account exists, a verification message will be sent.' };
   }
   async verifyEmail(token: string) {

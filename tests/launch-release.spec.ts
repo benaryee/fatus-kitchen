@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 test('production and preview templates enforce separated modes and data', async () => {
   const [prod, preview] = await Promise.all([
-    read('.env.production.template'),
-    read('.env.preview.template'),
+    read('.env.production.runtime.example'),
+    read('.env.preview.runtime.example'),
   ]);
   assert.match(prod, /APP_ENVIRONMENT=production/);
   assert.match(prod, /PAYMENT_MODE=live/);

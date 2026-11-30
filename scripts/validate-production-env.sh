@@ -65,10 +65,7 @@ fi
 
 [ -n "$(value TAX_QUOTE_API_URL)" ] || { echo "ERROR: live tax provider URL required."; exit 1; }
 [ -n "$(value TAX_QUOTE_API_KEY)" ] || { echo "ERROR: live tax provider key required."; exit 1; }
-[ -n "$(value EMAIL_VERIFICATION_DELIVERY_URL)" ] || { echo "ERROR: customer email verification delivery URL required."; exit 1; }
-[ -n "$(value EMAIL_VERIFICATION_API_KEY)" ] || { echo "ERROR: customer email verification API key required."; exit 1; }
 [ "$(value FULFILLMENT_ACTION_SECRET | wc -c)" -ge 33 ] || { echo "ERROR: FULFILLMENT_ACTION_SECRET must contain at least 32 characters."; exit 1; }
-[ -n "$(value INBOUND_MAIL_WEBHOOK_SECRET)" ] || { echo "ERROR: INBOUND_MAIL_WEBHOOK_SECRET is required for owner reply commands."; exit 1; }
 if [ -z "$(value SMTP_URL)" ]; then
   [ -n "$(value SMTP_HOST)" ] || { echo "ERROR: SMTP_HOST or SMTP_URL is required for owner order notifications."; exit 1; }
   [ -n "$(value SMTP_USER)" ] || { echo "ERROR: SMTP_USER is required when SMTP_URL is empty."; exit 1; }

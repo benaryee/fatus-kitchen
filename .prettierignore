@@ -10,3 +10,4 @@ docs
 *.yml
 *.yaml
 *.json
+next-env.d.ts

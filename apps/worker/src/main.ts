@@ -5,6 +5,7 @@ import nodemailer from 'nodemailer';
 import { Pool } from 'pg';
 import { renderCustomerStatusEmail } from './customer-status-email.js';
 import { renderOrderNotification, type OrderNotificationSource } from './order-notification.js';
+import { renderVerificationEmail } from './verification-email.js';
 
 const databaseUrl = required('DATABASE_URL');
 const redisUrl = required('REDIS_URL');
@@ -269,10 +270,60 @@ async function pumpCustomerStatusNotifications() {
   }
 }
 
-async function completeEmailEvent(id: string, payload: Record<string, unknown>) {
+async function pumpVerificationEmails() {
+  const events = await db.query<{
+    id: string;
+    aggregate_id: string;
+    payload: { recipient: string; verificationUrl: string };
+  }>(
+    `UPDATE transactional_outbox SET attempts=attempts+1,available_at=now()+interval '5 minutes' WHERE id IN(SELECT id FROM transactional_outbox WHERE event_type='CUSTOMER_EMAIL_VERIFICATION' AND published_at IS NULL AND available_at<=now() ORDER BY created_at LIMIT 20 FOR UPDATE SKIP LOCKED) RETURNING id,aggregate_id,payload`,
+  );
+  for (const event of events.rows) {
+    try {
+      const rendered = renderVerificationEmail({
+        tokenId: event.aggregate_id,
+        recipient: event.payload.recipient,
+        verificationUrl: event.payload.verificationUrl,
+      });
+      if (mailer) {
+        await mailer.sendMail({
+          from: process.env.SMTP_FROM || `Fatu's Kitchen <${notificationRecipient}>`,
+          replyTo: notificationRecipient,
+          to: event.payload.recipient,
+          subject: rendered.subject,
+          text: rendered.text,
+          html: rendered.html,
+          messageId: rendered.messageId,
+        });
+        // The URL carries a live login-activation token; drop it once delivered.
+        await completeEmailEvent(
+          event.id,
+          { delivery: { mode: 'SMTP', messageId: rendered.messageId, sentAt: new Date().toISOString() } },
+          ['verificationUrl'],
+        );
+      } else {
+        await completeEmailEvent(event.id, {
+          notificationPreview: {
+            mode: 'SANDBOX_PREVIEW',
+            recipient: event.payload.recipient,
+            ...rendered,
+            renderedAt: new Date().toISOString(),
+          },
+        });
+      }
+      console.info(mailer ? 'verification-email-sent' : 'verification-email-preview', {
+        messageId: rendered.messageId,
+      });
+    } catch (error) {
+      await failEmailEvent(event.id, error);
+    }
+  }
+}
+
+async function completeEmailEvent(id: string, payload: Record<string, unknown>, removeKeys: string[] = []) {
   await db.query(
-    `UPDATE transactional_outbox SET published_at=now(),last_error=NULL,payload=payload||$2::jsonb WHERE id=$1`,
-    [id, JSON.stringify(payload)],
+    `UPDATE transactional_outbox SET published_at=now(),last_error=NULL,payload=(payload-$3::text[])||$2::jsonb WHERE id=$1`,
+    [id, JSON.stringify(payload), removeKeys],
   );
 }
 
@@ -311,6 +362,7 @@ const notificationTimer = setInterval(() => {
   void pumpCustomerStatusNotifications().catch((error: unknown) =>
     console.error('customer-status-notifications', error),
   );
+  void pumpVerificationEmails().catch((error: unknown) => console.error('verification-emails', error));
 }, 5000);
 const expiryTimer = setInterval(
   () => void expireManualPayments().catch((error: unknown) => console.error('manual-expiry', error)),
@@ -322,6 +374,7 @@ expiryTimer.unref();
 void pumpOutbox();
 void pumpOrderNotifications();
 void pumpCustomerStatusNotifications();
+void pumpVerificationEmails();
 void expireManualPayments();
 
 async function shutdown() {

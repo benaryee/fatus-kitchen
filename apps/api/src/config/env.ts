@@ -34,8 +34,6 @@ export interface AppEnv {
   STAFF_API_KEY: string;
   CUSTOMER_JWT_SECRET: string;
   GUEST_ACCESS_TOKEN_SECRET: string;
-  EMAIL_VERIFICATION_DELIVERY_URL?: string;
-  EMAIL_VERIFICATION_API_KEY?: string;
 }
 function required(env: Record<string, unknown>, key: string): string {
   const value = String(env[key] ?? '').trim();
@@ -67,8 +65,6 @@ export function validateEnv(env: Record<string, unknown>): AppEnv {
   const allowStaging = bool(env.ALLOW_STAGING_TAX_ESTIMATES, appEnvironment !== 'production');
   const taxUrl = String(env.TAX_QUOTE_API_URL ?? '').trim() || undefined;
   const taxKey = String(env.TAX_QUOTE_API_KEY ?? '').trim() || undefined;
-  const emailDelivery = String(env.EMAIL_VERIFICATION_DELIVERY_URL ?? '').trim() || undefined;
-  const emailApiKey = String(env.EMAIL_VERIFICATION_API_KEY ?? '').trim() || undefined;
   const guestSecret = configured(env, 'GUEST_ACCESS_TOKEN_SECRET', nodeEnv);
   const fulfillmentSecret = String(env.FULFILLMENT_ACTION_SECRET ?? guestSecret).trim();
   const inboundSecret = String(env.INBOUND_MAIL_WEBHOOK_SECRET ?? '').trim() || undefined;
@@ -89,16 +85,8 @@ export function validateEnv(env: Record<string, unknown>): AppEnv {
     throw new Error('PayPal credentials are required only when PAYPAL_ENABLED=true.');
   if (appEnvironment === 'production' && !taxUrl)
     throw new Error('TAX_QUOTE_API_URL is required in production; staging tax estimates are forbidden.');
-  if (appEnvironment === 'production' && (!emailDelivery || !emailApiKey))
-    throw new Error(
-      'Production customer registration requires EMAIL_VERIFICATION_DELIVERY_URL and EMAIL_VERIFICATION_API_KEY.',
-    );
   if (fulfillmentSecret.length < 32)
     throw new Error('FULFILLMENT_ACTION_SECRET must contain at least 32 characters.');
-  if (appEnvironment === 'production' && !inboundSecret)
-    throw new Error(
-      'INBOUND_MAIL_WEBHOOK_SECRET is required in production for authenticated owner reply commands.',
-    );
   return {
     NODE_ENV: nodeEnv,
     APP_ENVIRONMENT: appEnvironment,
@@ -138,7 +126,5 @@ export function validateEnv(env: Record<string, unknown>): AppEnv {
     STAFF_API_KEY: configured(env, 'STAFF_API_KEY', nodeEnv),
     CUSTOMER_JWT_SECRET: configured(env, 'CUSTOMER_JWT_SECRET', nodeEnv),
     GUEST_ACCESS_TOKEN_SECRET: guestSecret,
-    EMAIL_VERIFICATION_DELIVERY_URL: emailDelivery,
-    EMAIL_VERIFICATION_API_KEY: emailApiKey,
   };
 }
