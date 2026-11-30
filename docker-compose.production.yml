@@ -1,0 +1,109 @@
+services:
+  postgres-production:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env.production
+    volumes:
+      - production_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis-production:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    volumes:
+      - production_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  migrate-production:
+    image: postgres:16-alpine
+    env_file: .env.production
+    depends_on:
+      postgres-production:
+        condition: service_healthy
+    volumes:
+      - ./sql:/migrations:ro
+      - ./scripts/migrate.sh:/usr/local/bin/migrate:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/migrate"]
+
+  api-production:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    env_file: .env.production
+    depends_on:
+      migrate-production:
+        condition: service_completed_successfully
+      redis-production:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4100:4000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  worker-production:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    env_file: .env.production
+    depends_on:
+      api-production:
+        condition: service_healthy
+
+  storefront-production:
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ""
+        NEXT_PUBLIC_APP_ENVIRONMENT: production
+        NEXT_PUBLIC_CANONICAL_URL: https://fatukitchens.com
+        NEXT_PUBLIC_POTATO_GREENS_AVAILABLE: "false"
+        NEXT_PUBLIC_CARD_GATEWAYS_ENABLED: "false"
+        NEXT_PUBLIC_PREVIEW_DEMO_PAYMENT_ENABLED: "false"
+    restart: unless-stopped
+    depends_on:
+      api-production:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3100:3000"
+
+  caddy-production:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env.production}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/caddy/Caddyfile.production:/etc/caddy/Caddyfile:ro
+      - production_caddy_data:/data
+      - production_caddy_config:/config
+    depends_on:
+      - storefront-production
+      - api-production
+
+volumes:
+  production_postgres:
+    name: fatu_kitchen_production_postgres
+  production_redis:
+    name: fatu_kitchen_production_redis
+  production_caddy_data:
+    name: fatu_kitchen_production_caddy_data
+  production_caddy_config:
+    name: fatu_kitchen_production_caddy_config

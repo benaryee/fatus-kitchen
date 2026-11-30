@@ -1,0 +1,90 @@
+name: Fatu Kitchen CI
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run catalog:sync
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+
+  # Runs every migration against a real Postgres, then drives the API and worker
+  # through a full order and account lifecycle (scripts/smoke-test.mjs).
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fatu
+          POSTGRES_PASSWORD: fatu
+          POSTGRES_DB: fatu_kitchen_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U fatu -d fatu_kitchen_ci" --health-interval 5s --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      NODE_ENV: development
+      APP_ENVIRONMENT: development
+      PAYMENT_MODE: sandbox
+      PORT: '4000'
+      DATABASE_URL: postgresql://fatu:fatu@localhost:5432/fatu_kitchen_ci
+      REDIS_URL: redis://localhost:6379/0
+      ALLOWED_ORIGINS: http://localhost:3000
+      PUBLIC_BASE_URL: http://localhost:3000
+      COOKIE_DOMAIN: localhost
+      STAFF_API_KEY: ci-staff-key
+      CUSTOMER_JWT_SECRET: ci-customer-secret-at-least-32-bytes-long
+      GUEST_ACCESS_TOKEN_SECRET: ci-guest-secret-at-least-32-bytes-long
+      FULFILLMENT_ACTION_SECRET: ci-fulfillment-secret-at-least-32-bytes
+      ORDER_NOTIFICATION_MODE: preview
+      KITCHEN_QUEUE_NAME: fatu-ci-kitchen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get install -y --no-install-recommends postgresql-client
+      - run: npm ci
+      - run: npm run build -w @fatu/domain -w @fatu/api -w @fatu/worker
+      - name: Migrate twice (second run must be a no-op)
+        run: |
+          MIGRATIONS_DIR=sql ./scripts/migrate.sh
+          MIGRATIONS_DIR=sql ./scripts/migrate.sh | tee second-run.log
+          ! grep -q '^Applying' second-run.log
+      - name: Create staff identity
+        run: |
+          id=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At -c "INSERT INTO users(email,user_type,staff_role,status,mfa_enabled) VALUES('ci-staff@example.com','STAFF','KITCHEN_MANAGER','ACTIVE',false) RETURNING id" | head -1)
+          echo "STAFF_USER_ID=$id" >> "$GITHUB_ENV"
+      - name: Start API and worker
+        run: |
+          (cd apps/api && nohup node dist/main.js > ../../api.log 2>&1 &)
+          (cd apps/worker && nohup node dist/main.js > ../../worker.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:4000/health && exit 0; sleep 1; done
+          exit 1
+      - run: node scripts/smoke-test.mjs
+        env:
+          API_URL: http://localhost:4000
+      - name: Service logs
+        if: failure()
+        run: |
+          tail -n 200 api.log || true
+          tail -n 200 worker.log || true

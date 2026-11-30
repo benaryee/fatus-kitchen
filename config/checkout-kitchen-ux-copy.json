@@ -1,0 +1,47 @@
+{
+  "version": "1.3.0",
+  "storefront": {
+    "specialInstructions": {
+      "fieldKey": "specialInstructions",
+      "label": "Made to Your Satisfaction — Kitchen Comments",
+      "helperText": "Tell Chef Fatu how you would like your order prepared. You may include spice or heat preference, seasoning notes, texture preferences, sauce requests or other preparation details. The kitchen reviews every comment and will make reasonable efforts to prepare your dishes to your satisfaction.",
+      "placeholder": "Example: Medium heat; light seasoning; keep sauce separate if possible.",
+      "safetyAndAvailabilityNotice": "Requests are reviewed but cannot be guaranteed when they conflict with food safety, recipe integrity, ingredient availability, carrier timing or the selected product price.",
+      "allergySeparationNotice": "Do not place allergy information only in this box. Complete the required Allergy Information field below.",
+      "required": false,
+      "maxCharacters": 2000,
+      "characterCounter": true
+    },
+    "allergyInput": {
+      "fieldKey": "allergyInput",
+      "label": "Allergy Information — Required",
+      "helperText": "List all food allergies and sensitivities for this order, or enter NONE. This field prints as a prominent allergy alert for the kitchen.",
+      "placeholder": "Example: Shellfish allergy; sesame sensitivity — or enter NONE",
+      "required": true,
+      "maxCharacters": 1000
+    },
+    "confirmationMessage": "Your kitchen comments and required allergy information were saved with the order and will be shown to the kitchen team. Preparation requests are subject to food-safety and availability limits."
+  },
+  "orderRecord": {
+    "allergyField": "order_customer_inputs.allergy_input",
+    "commentField": "order_customer_inputs.special_instructions",
+    "preserveVerbatim": true,
+    "trimOuterWhitespace": true,
+    "emptyCommentStoredAsNull": true,
+    "auditReviewState": true
+  },
+  "kitchenQueue": {
+    "eventField": "customerPreferences",
+    "requiredPayloadFields": ["allergyInput", "specialInstructions", "shippingNotes", "holidayRequest"],
+    "allergyPriority": "CRITICAL",
+    "commentReviewRequiredWhenPresent": true,
+    "neverMergeAllergyIntoOptionalComments": true
+  },
+  "productionTicket": {
+    "commentHeading": "MADE TO YOUR SATISFACTION — CUSTOMER KITCHEN COMMENTS",
+    "commentReviewMarker": "KITCHEN REVIEW REQUIRED",
+    "allergyHeading": "!!! ALLERGY ALERT — REQUIRED FIELD !!!",
+    "emptyCommentText": "No optional kitchen comments provided.",
+    "printAllergyBeforeComments": true
+  }
+}

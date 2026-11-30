@@ -1,0 +1,38 @@
+{
+  "version": "1.2.0",
+  "status": "LIVE_DEFAULT_EDITABLE_IN_ADMIN",
+  "blocksPublication": false,
+  "adminEditable": true,
+  "warning": "Live public-detail baseline only; not a claim that this is Fatu's exact recipe. Customers must submit allergy information. Staff may edit ingredients and allergen signals in admin at any time. No allergen may be marked absent without recipe, supplier-label, and cross-contact verification.",
+  "majorAllergensReviewedForEveryDish": ["MILK","EGG","FISH","CRUSTACEAN_SHELLFISH","TREE_NUT","PEANUT","WHEAT","SOY","SESAME"],
+  "optionDerivedAllergens": {"FISH":["FISH","SMOKED_FISH"],"CRUSTACEAN_SHELLFISH":["SHRIMP","CRAB"]},
+  "commonHiddenSourceReview": ["bouillon_and_stock","seasoning_blends","soy_sauce","flour_or_thickener","butter_or_dairy","egg","peanut_or_nut_paste","sesame_or_beniseed","shared_fryer_and_utensils"],
+  "dishes": [
+    {"slug":"palm-butter","draftIngredients":["palm fruit concentrate","onion","hot pepper","seasoning","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE","CRUSTACEAN_SHELLFISH":"POSSIBLE"}},
+    {"slug":"chicken-gravy","draftIngredients":["chicken or selected seafood","tomato","bell pepper","onion","garlic","hot pepper","tomato paste","stock or bouillon","oil"],"publicBaselineSignals":{"FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"cabbage-stew","draftIngredients":["cabbage","tomato or tomato paste","onion","pepper","oil","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"kidney-beans","draftIngredients":["kidney beans","onion","tomato or tomato paste","pepper","oil","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"potato-greens","draftIngredients":["sweet potato leaves","palm or vegetable oil","onion","pepper","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE","CRUSTACEAN_SHELLFISH":"POSSIBLE","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"beans-torboghee","draftIngredients":["beans or cowpeas","red or fermented palm oil","country soda or potash","hot pepper","onion","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE","CRUSTACEAN_SHELLFISH":"POSSIBLE","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"okra-sauce","draftIngredients":["okra","onion","pepper","oil","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE","CRUSTACEAN_SHELLFISH":"POSSIBLE","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"goat-pepper-soup","draftIngredients":["goat or selected seafood","hot pepper","onion","garlic","ginger or spices","stock or bouillon"],"publicBaselineSignals":{"FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"collard-greens","draftIngredients":["collard greens","onion","pepper","palm or vegetable oil","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","PEANUT":"RECIPE_DEPENDENT_UNKNOWN","TREE_NUT":"RECIPE_DEPENDENT_UNKNOWN","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"palava-sauce","draftIngredients":["jute leaves, potato greens, or other greens","red palm oil","onion","tomato","hot pepper","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE_SMOKED_FISH","CRUSTACEAN_SHELLFISH":"POSSIBLE_CRAYFISH_OR_SHRIMP","PEANUT":"POSSIBLE_IN_PUBLIC_VARIANTS","TREE_NUT":"UNKNOWN"}},
+    {"slug":"kittley-torborgee","draftIngredients":["pea eggplant or bitterball","hot pepper","country soda","onion","red or fermented palm oil","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE","CRUSTACEAN_SHELLFISH":"POSSIBLE","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"fried-rice","draftIngredients":["rice","mixed vegetables","oil","seasonings","selected meat or seafood"],"publicBaselineSignals":{"EGG":"POSSIBLE_AND_VISIBLE_IN_MENU_PHOTO","FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","SOY":"POSSIBLE_IN_SOY_SAUCE_OR_SEASONING","WHEAT":"POSSIBLE_IN_SOY_SAUCE_OR_SEASONING","SESAME":"RECIPE_DEPENDENT_UNKNOWN"}},
+    {"slug":"pepper-crab","draftIngredients":["crab","hot pepper","garlic","spices","citrus or vinegar","oil"],"publicBaselineSignals":{"CRUSTACEAN_SHELLFISH":"EXPECTED_CRAB_MANDATORY_LABEL","FISH":"POSSIBLE_CROSS_CONTACT"}},
+    {"slug":"egusi-soup","draftIngredients":["ground egusi melon seed","greens","palm oil","onion","pepper","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE","CRUSTACEAN_SHELLFISH":"POSSIBLE_DRIED_SHRIMP_OR_CRAYFISH","PEANUT":"NOT_EGUSI_BUT_RECIPE_AND_CROSS_CONTACT_REVIEW_REQUIRED","TREE_NUT":"RECIPE_AND_CROSS_CONTACT_REVIEW_REQUIRED","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"cassava-leaf","draftIngredients":["pounded cassava leaves","red palm oil","onion","hot pepper","stock or bouillon","selected meat or seafood"],"publicBaselineSignals":{"FISH":"POSSIBLE_SMOKED_FISH","CRUSTACEAN_SHELLFISH":"POSSIBLE_DRIED_SHRIMP","PEANUT":"POSSIBLE_IN_PUBLIC_VARIANTS","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}},
+    {"slug":"hen-stew","draftIngredients":["hen or selected seafood","tomato","onion","bell pepper","hot pepper","garlic","oil","stock or bouillon"],"publicBaselineSignals":{"FISH":"OPTION_DEPENDENT","CRUSTACEAN_SHELLFISH":"OPTION_DEPENDENT","SOY":"POSSIBLE_IN_BOUILLON","WHEAT":"POSSIBLE_IN_BOUILLON"}}
+  ],
+  "allergenDefaultForUnlistedSignals": "UNKNOWN_PENDING_CHEF_VERIFICATION",
+  "sources": [
+    "https://www.fda.gov/media/180903/download",
+    "https://www.liberiantribune.com/recipes",
+    "https://www.okrapantry.com/2022/01/05/liberian-kittley-torborgee/",
+    "https://www.okrapantry.com/2022/07/27/liberian-fried-okra-stew/",
+    "https://www.okrapantry.com/2024/04/23/liberian-style-spicy-seasoned-crab/",
+    "https://copperapp.app/recipe/lr-palava-sauce.html",
+    "https://gulfnews.com/food/guide-cooking/pan-african-recipe-liberian-chicken-gravy-1.1703672945425"
+  ]
+}

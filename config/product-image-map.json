@@ -1,0 +1,29 @@
+{
+  "version": "1.2.0",
+  "source": {
+    "fileName": "Fatus_Kitchen_Photo_Menu.pdf",
+    "packagePath": "assets/source/Fatus_Kitchen_Photo_Menu.pdf",
+    "sha256": "7b1a85026eaf43cf94f0b3eddb78570f6c58b2c85e20aea6e26dd984eeb8d0ba",
+    "renderDpi": 144,
+    "usage": "Official owner-supplied menu photo source"
+  },
+  "assetFormat": {"mimeType":"image/jpeg","widthPixels":1088,"heightPixels":400,"quality":90},
+  "products": [
+    {"slug":"palm-butter","menuPage":1,"asset":"assets/products/palm-butter.jpg"},
+    {"slug":"chicken-gravy","menuPage":1,"asset":"assets/products/chicken-gravy.jpg"},
+    {"slug":"cabbage-stew","menuPage":1,"asset":"assets/products/cabbage-stew.jpg"},
+    {"slug":"kidney-beans","menuPage":1,"asset":"assets/products/kidney-beans.jpg"},
+    {"slug":"potato-greens","menuPage":1,"asset":"assets/products/potato-greens.jpg"},
+    {"slug":"beans-torboghee","menuPage":1,"asset":"assets/products/beans-torboghee.jpg"},
+    {"slug":"okra-sauce","menuPage":1,"asset":"assets/products/okra-sauce.jpg"},
+    {"slug":"goat-pepper-soup","menuPage":1,"asset":"assets/products/goat-pepper-soup.jpg"},
+    {"slug":"collard-greens","menuPage":2,"asset":"assets/products/collard-greens.jpg"},
+    {"slug":"palava-sauce","menuPage":2,"asset":"assets/products/palava-sauce.jpg"},
+    {"slug":"kittley-torborgee","menuPage":2,"asset":"assets/products/kittley-torborgee.jpg"},
+    {"slug":"fried-rice","menuPage":2,"asset":"assets/products/fried-rice.jpg"},
+    {"slug":"pepper-crab","menuPage":2,"asset":"assets/products/pepper-crab.jpg"},
+    {"slug":"egusi-soup","menuPage":2,"asset":"assets/products/egusi-soup.jpg"},
+    {"slug":"cassava-leaf","menuPage":2,"asset":"assets/products/cassava-leaf.jpg"},
+    {"slug":"hen-stew","menuPage":2,"asset":"assets/products/hen-stew.jpg"}
+  ]
+}

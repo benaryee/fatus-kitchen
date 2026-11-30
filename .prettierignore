@@ -1,0 +1,13 @@
+node_modules
+dist
+.next
+package-lock.json
+**/data/generated
+/config
+docs
+*.md
+*.sql
+*.yml
+*.yaml
+*.json
+next-env.d.ts

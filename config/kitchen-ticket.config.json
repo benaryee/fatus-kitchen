@@ -1,0 +1,15 @@
+{
+  "version": "1.3.0",
+  "formats": ["LETTER", "A4", "THERMAL_4X6"],
+  "printOnlyAfterPaymentConfirmed": true,
+  "sections": [
+    {"code":"PAYMENT","fields":["paymentStatus","paymentMethod","verifiedAt"],"requireConfirmed":true},
+    {"code":"ORDER","fields":["orderNumber","orderType","customerName","shipDate","rushFlag","holidayRequest"]},
+    {"code":"ITEMS","fields":["dishName","tier","traySize","quantity","selectedProteins","panSpecification","addOns","heatLevel"]},
+    {"code":"ALLERGY_ALERT","prominent":true,"color":"RED","monochromePrefix":"!!! ALLERGY ALERT !!!","fields":["customerAllergyInput","declaredItemAllergens","crossContactWarnings"]},
+    {"code":"CUSTOMER_INSTRUCTIONS","heading":"MADE TO YOUR SATISFACTION — CUSTOMER KITCHEN COMMENTS","reviewMarker":"KITCHEN REVIEW REQUIRED","fields":["specialInstructions","shippingNotes","holidayRequest"],"allergySeparationNotice":"Allergy information prints in the preceding critical alert and must never be replaced by optional comments."},
+    {"code":"TRACEABILITY","fields":["productionBatchLots","preparationDate","freezingLog","useByDate"]}
+  ],
+  "emptyFieldBehavior": {"customerAllergyInput":"PRINT_NONE_DECLARED","specialInstructions":"PRINT_NO_OPTIONAL_KITCHEN_COMMENTS","shippingNotes":"OMIT","holidayRequest":"OMIT"},
+  "security": {"doNotPrintPersonalPaymentCredentials":true,"maskProviderTransactionId":true}
+}
